@@ -15,7 +15,7 @@ import {
   type Result,
   type Shipment,
 } from '@ttc/engine';
-import { MODES, rules, TERM_CODES } from '@ttc/rules';
+import { labelFor, MODES, rules, TERM_CODES } from '@ttc/rules';
 import { enumLabels, LangContext, useT, type Lang } from './i18n';
 import { CURRENCIES, clearAmounts, demoState, loadState, saveState, toChargeLines, visibleQuestions, type AppState } from './state';
 
@@ -90,10 +90,10 @@ function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: 
                 {visibleQuestions(shipment, effectiveAnswers(shipment)).map((q) => {
                   const v = effectiveAnswers(shipment)[q.field];
                   const shown =
-                    v === undefined ? t('unanswered') : typeof v === 'boolean' ? t(v ? 'yes' : 'no') : tx(q.optionLabels?.[String(v)]);
+                    v === undefined ? t('unanswered') : typeof v === 'boolean' ? t(v ? 'yes' : 'no') : tx(q.optionLabelsByMode?.[shipment.mode]?.[String(v)] ?? q.optionLabels?.[String(v)]);
                   return (
                     <div key={q.field} className="print-only print-row">
-                      <dt>{tx(q.label)}</dt>
+                      <dt>{tx(labelFor(q, shipment.mode))}</dt>
                       <dd>{shown}</dd>
                     </div>
                   );
@@ -211,13 +211,13 @@ function ShipmentForm({
                 <label className="check">
                   <input type="checkbox" checked={answers[q.field] === true} onChange={(e) => setAnswer(q.field, e.target.checked)} />
                   <span>
-                    {tx(q.label)} <span className="rule-id">{q.ruleId}</span>
+                    {tx(labelFor(q, shipment.mode))} <span className="rule-id">{q.ruleId}</span>
                   </span>
                 </label>
               ) : (
                 <label>
                   <span>
-                    {tx(q.label)} <span className="rule-id">{q.ruleId}</span>
+                    {tx(labelFor(q, shipment.mode))} <span className="rule-id">{q.ruleId}</span>
                   </span>
                   <select
                     value={answers[q.field] === undefined ? '' : String(answers[q.field])}
@@ -236,7 +236,7 @@ function ShipmentForm({
                     ) : (
                       q.options!.map((o) => (
                         <option key={o} value={o}>
-                          {tx(q.optionLabels?.[o])}
+                          {tx(q.optionLabelsByMode?.[shipment.mode]?.[o] ?? q.optionLabels?.[o])}
                         </option>
                       ))
                     )}
@@ -331,13 +331,14 @@ function Band({ payers, thin, faded }: { payers: Payer[]; thin?: boolean; faded?
   );
 }
 
-const riskLabelByCode = new Map(rules.riskStages.map((r) => [r.code, r.label]));
+const riskByCode = new Map(rules.riskStages.map((r) => [r.code, r]));
 
 function Diagram({ shipment, alloc }: { shipment: Shipment; alloc: Allocated[] }) {
   const { t, tx } = useT();
   const visible = alloc.filter((a) => a.basis.kind !== 'FAULT' && a.payer !== 'NONE');
   const risks = new Map(stageRisks(shipment).map((r) => [r.stage, r]));
   const ms = milestones(shipment);
+  const mode = shipment.mode;
 
   return (
     <section className="panel">
@@ -364,7 +365,7 @@ function Diagram({ shipment, alloc }: { shipment: Shipment; alloc: Allocated[] }
             <li key={st.id} className={cls}>
               <div className="stage-head">
                 <span className="num">{i + 1}</span>
-                {tx(st.label)}
+                {tx(labelFor(st, mode))}
               </div>
               <div className="markers">
                 {riskHere && (
@@ -372,7 +373,7 @@ function Diagram({ shipment, alloc }: { shipment: Shipment; alloc: Allocated[] }
                     ◆{' '}
                     {riskHere.position === 'START'
                       ? t('riskAtStart')
-                      : t('riskWithin', { at: tx(riskLabelByCode.get(riskHere.at)) })}
+                      : t('riskWithin', { at: tx(labelFor(riskByCode.get(riskHere.at)!, mode)) })}
                   </span>
                 )}
                 {costHere && (
@@ -380,7 +381,7 @@ function Diagram({ shipment, alloc }: { shipment: Shipment; alloc: Allocated[] }
                     ■{' '}
                     {costHere.position === 'END'
                       ? t('costAtEnd')
-                      : t('costWithin', { at: tx(chargeByCode.get(costHere.lastCharge)?.label) })}
+                      : t('costWithin', { at: tx(labelFor(chargeByCode.get(costHere.lastCharge)!, mode)) })}
                   </span>
                 )}
               </div>
@@ -390,7 +391,7 @@ function Diagram({ shipment, alloc }: { shipment: Shipment; alloc: Allocated[] }
                 {charges.map((c) => (
                   <li key={c.code}>
                     <span className={`dot ${c.payer}`} />
-                    {tx(chargeByCode.get(c.code)!.label)}
+                    {tx(labelFor(chargeByCode.get(c.code)!, mode))}
                   </li>
                 ))}
               </ul>
@@ -433,6 +434,7 @@ function CostTable({
   result: Result;
 }) {
   const { t, tx, lang } = useT();
+  const mode = state.shipment.mode;
   const resolved = resolveTerm(state.shipment.term);
   const term = resolved ? termByCode.get(resolved.term) : undefined;
   const allocMap = new Map(alloc.map((a) => [a.code, a]));
@@ -463,7 +465,7 @@ function CostTable({
             return (
               <tbody key={st.id}>
                 <tr className="stage-row">
-                  <td colSpan={5}>{tx(st.label)}</td>
+                  <td colSpan={5}>{tx(labelFor(st, mode))}</td>
                 </tr>
                 {rows.map((ch) => {
                   const line = state.lines[ch.code];
@@ -472,14 +474,14 @@ function CostTable({
                   const empty = !line.amount.trim();
                   return (
                     <tr key={ch.code} className={empty ? 'empty-line' : ''}>
-                      <td>{tx(ch.label)}</td>
+                      <td>{tx(labelFor(ch, mode))}</td>
                       <td className="num">
                         <span className="amount-input">
                           <input
                             inputMode="decimal"
                             value={line.amount}
                             onChange={(e) => setLine(ch.code, { amount: e.target.value })}
-                            aria-label={tx(ch.label)}
+                            aria-label={tx(labelFor(ch, mode))}
                           />
                           <select value={line.currency} onChange={(e) => setLine(ch.code, { currency: e.target.value })}>
                             {CURRENCIES.map((cur) => (
@@ -540,7 +542,7 @@ function CostTable({
 
       {missing.length > 0 && (
         <p className="callout no-print">
-          {t('missingSeller')}{lang === 'zh' ? '：' : ': '}{missing.map((m) => tx(chargeByCode.get(m)!.label)).join(lang === 'zh' ? '、' : ', ')}
+          {t('missingSeller')}{lang === 'zh' ? '：' : ': '}{missing.map((m) => tx(labelFor(chargeByCode.get(m)!, mode))).join(lang === 'zh' ? '、' : ', ')}
         </p>
       )}
 
@@ -581,11 +583,12 @@ function fmtMoney(v: string, cur: string) {
 function Inquiry({ shipment }: { shipment: Shipment }) {
   const { t, tx } = useT();
   const items = inquiryList(shipment);
+  const mode = shipment.mode;
   const [copied, setCopied] = useState(false);
   const resolved = resolveTerm(shipment.term);
   const text = [
     t('inquiryHeader', { term: resolved?.term ?? shipment.term, place: shipment.namedPlace }),
-    ...items.map((i) => `- ${tx(chargeByCode.get(i.code)!.label)}${i.reason === 'PENDING' ? `（${t('inquiryConfirm')}）` : ''}`),
+    ...items.map((i) => `- ${tx(labelFor(chargeByCode.get(i.code)!, mode))}${i.reason === 'PENDING' ? `（${t('inquiryConfirm')}）` : ''}`),
   ].join('\n');
 
   return (
@@ -602,7 +605,7 @@ function Inquiry({ shipment }: { shipment: Shipment }) {
                 <span className={`chip ${i.reason === 'PENDING' ? 'PENDING' : 'SELLER'}`}>
                   {t(i.reason === 'PENDING' ? 'inquiryConfirm' : 'inquiryMust')}
                 </span>
-                {tx(chargeByCode.get(i.code)!.label)}
+                {tx(labelFor(chargeByCode.get(i.code)!, mode))}
                 {i.ruleIds.length > 0 && <span className="rule-id">{[...new Set(i.ruleIds)].join(', ')}</span>}
               </li>
             ))}

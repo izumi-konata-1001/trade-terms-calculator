@@ -38,6 +38,12 @@
       "label": {
         "zh": "起运港 / 场站",
         "en": "Origin port / terminal"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "起运机场 / 货站",
+          "en": "Origin airport / cargo terminal"
+        }
       }
     },
     {
@@ -45,6 +51,12 @@
       "label": {
         "zh": "主运输",
         "en": "Main carriage"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "主运输（空运）",
+          "en": "Main carriage (air)"
+        }
       }
     },
     {
@@ -52,6 +64,12 @@
       "label": {
         "zh": "目的港 / 场站",
         "en": "Destination port / terminal"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "目的机场 / 货站",
+          "en": "Destination airport / cargo terminal"
+        }
       }
     },
     {
@@ -426,6 +444,12 @@
         "zh": "起运港 THC / 码头操作",
         "en": "Origin THC / terminal handling"
       },
+      "labelByMode": {
+        "AIR": {
+          "zh": "起运机场货站操作费",
+          "en": "Origin airport terminal handling"
+        }
+      },
       "allocation": {
         "EXW": "BUYER",
         "FCA": "BUYER",
@@ -446,6 +470,12 @@
       "label": {
         "zh": "订舱、文件、提单费",
         "en": "Booking, documentation & B/L fees"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "订舱、文件、运单（AWB）费",
+          "en": "Booking, documentation & AWB fees"
+        }
       },
       "allocation": {
         "EXW": "BUYER",
@@ -484,6 +514,12 @@
         "zh": "装船（装上主运输工具）",
         "en": "Loading on board / main carrier"
       },
+      "labelByMode": {
+        "AIR": {
+          "zh": "装机（交航空公司）",
+          "en": "Loading on aircraft / tender to airline"
+        }
+      },
       "allocation": {
         "EXW": "BUYER",
         "FCA": "BUYER",
@@ -504,6 +540,12 @@
       "label": {
         "zh": "主运费及附加费",
         "en": "Main freight & surcharges"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "空运费及附加费（燃油、安检）",
+          "en": "Air freight & surcharges (fuel, security)"
+        }
       },
       "allocation": {
         "EXW": "BUYER",
@@ -599,6 +641,12 @@
       "label": {
         "zh": "目的港卸船费",
         "en": "Discharge at destination port"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "目的机场卸机费",
+          "en": "Unloading from aircraft"
+        }
       },
       "allocation": {
         "EXW": "BUYER",
@@ -708,6 +756,12 @@
       "label": {
         "zh": "目的港 THC / 码头操作",
         "en": "Destination THC / terminal handling"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "目的机场货站操作费",
+          "en": "Destination airport terminal handling"
+        }
       },
       "allocation": {
         "EXW": "BUYER",
@@ -1003,6 +1057,12 @@
         "zh": "滞港、滞箱、仓储费",
         "en": "Demurrage, detention & storage"
       },
+      "labelByMode": {
+        "AIR": {
+          "zh": "机场仓储费、超期费",
+          "en": "Airport storage & overtime charges"
+        }
+      },
       "allocation": {
         "EXW": "FAULT",
         "FCA": "FAULT",
@@ -1113,6 +1173,12 @@
         "zh": "起运港码头、堆场",
         "en": "Origin terminal / yard"
       },
+      "labelByMode": {
+        "AIR": {
+          "zh": "起运机场货站",
+          "en": "Origin airport terminal"
+        }
+      },
       "allocation": {
         "EXW": "BUYER",
         "FCA": "BUYER",
@@ -1133,6 +1199,12 @@
       "label": {
         "zh": "装船过程（船边到船上）",
         "en": "Loading on board"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "装机过程",
+          "en": "Loading on aircraft"
+        }
       },
       "allocation": {
         "EXW": "BUYER",
@@ -1155,6 +1227,12 @@
         "zh": "主运输",
         "en": "Main carriage"
       },
+      "labelByMode": {
+        "AIR": {
+          "zh": "主运输（空运）",
+          "en": "Main carriage (air)"
+        }
+      },
       "allocation": {
         "EXW": "BUYER",
         "FCA": "BUYER",
@@ -1175,6 +1253,12 @@
       "label": {
         "zh": "目的港卸船、码头",
         "en": "Destination discharge & terminal"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "目的机场卸机、货站",
+          "en": "Destination airport unloading & terminal"
+        }
       },
       "allocation": {
         "EXW": "BUYER",
@@ -1391,6 +1475,14 @@
           "zh": "目的港 / 场站",
           "en": "Destination port / terminal"
         }
+      },
+      "optionLabelsByMode": {
+        "AIR": {
+          "PORT": {
+            "zh": "目的机场 / 货站",
+            "en": "Destination airport / cargo terminal"
+          }
+        }
       }
     },
     {
@@ -1416,6 +1508,12 @@
       "label": {
         "zh": "卖方运费是否已含目的港卸船和 THC？",
         "en": "Does the seller's freight include destination discharge & THC?"
+      },
+      "labelByMode": {
+        "AIR": {
+          "zh": "卖方运费是否已含目的机场卸机和货站费？",
+          "en": "Does the seller's freight include unloading and terminal handling at the destination airport?"
+        }
       }
     },
     {

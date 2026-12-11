@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../src/incoterms-2020.json';
-import { RulesSchema, TERM_CODES, type Allocation } from '../src/schema';
+import { labelFor, RulesSchema, TERM_CODES, type Allocation } from '../src/schema';
 
 const rules = RulesSchema.parse(raw);
 
@@ -38,6 +38,15 @@ describe('rules 2020.1', () => {
     const asked = new Set(rules.questions.map((q) => q.field));
     for (const row of [...rules.charges, ...rules.riskStages])
       for (const a of Object.values(row.allocation)) for (const f of fieldsUsed(a)) expect(asked.has(f), `${row.code}: ${f}`).toBe(true);
+  });
+
+  it('空运时港口用语都换成机场用语', () => {
+    const items = [...rules.stages, ...rules.charges, ...rules.riskStages];
+    for (const x of items) {
+      const air = labelFor(x, 'AIR');
+      expect(air.zh, air.zh).not.toMatch(/港|船/);
+      expect(air.en, air.en).not.toMatch(/\bport\b|vessel|\bship|on board|B\/L/i);
+    }
   });
 
   it('只有 CIF、CIP 有保险义务', () => {

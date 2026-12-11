@@ -31,6 +31,8 @@ const AllocationSchema: z.ZodType<Allocation> = z.lazy(() =>
 );
 
 const TermCode = z.enum(TERM_CODES);
+/** 按运输方式换用的名称，如空运时把“起运港”换成“起运机场”；没有的方式沿用 label */
+const LabelByMode = z.record(z.enum(MODES), I18n).optional();
 const ByTerm = z.object(Object.fromEntries(TERM_CODES.map((c) => [c, AllocationSchema])) as Record<(typeof TERM_CODES)[number], typeof AllocationSchema>);
 
 const Predicate = z.object({
@@ -49,6 +51,7 @@ export const RulesSchema = z.object({
     z.object({
       id: z.string(),
       label: I18n,
+      labelByMode: LabelByMode,
       /** 手续类阶段（报关）没有单独的风险，沿用货物当时所在阶段的风险承担方 */
       riskFollows: z.string().optional(),
     }),
@@ -64,8 +67,8 @@ export const RulesSchema = z.object({
       insurance: z.object({ minCover: z.enum(['ICC_A', 'ICC_B', 'ICC_C']), coverPct: z.number() }).nullable(),
     }),
   ).length(11),
-  charges: z.array(z.object({ code: z.string(), stage: z.string(), label: I18n, allocation: ByTerm })),
-  riskStages: z.array(z.object({ code: z.string(), stage: z.string(), label: I18n, allocation: ByTerm })),
+  charges: z.array(z.object({ code: z.string(), stage: z.string(), label: I18n, labelByMode: LabelByMode, allocation: ByTerm })),
+  riskStages: z.array(z.object({ code: z.string(), stage: z.string(), label: I18n, labelByMode: LabelByMode, allocation: ByTerm })),
   questions: z.array(
     z.object({
       field: z.string(),
@@ -77,6 +80,8 @@ export const RulesSchema = z.object({
       default: z.union([z.string(), z.boolean()]).optional(),
       label: I18n,
       optionLabels: z.record(I18n).optional(),
+      labelByMode: LabelByMode,
+      optionLabelsByMode: z.record(z.enum(MODES), z.record(I18n)).optional(),
     }),
   ),
   warnings: z.array(z.object({ id: z.string(), level: z.enum(['ERROR', 'WARN', 'INFO']), when: z.array(Predicate), message: I18n })),
@@ -86,3 +91,8 @@ export const RulesSchema = z.object({
 export type Rules = z.infer<typeof RulesSchema>;
 export type TermCode = (typeof TERM_CODES)[number];
 export type Mode = (typeof MODES)[number];
+
+/** 取某项在指定运输方式下的名称，没有专门名称时用默认名称 */
+export function labelFor(item: { label: I18nText; labelByMode?: Partial<Record<Mode, I18nText>> }, mode: Mode): I18nText {
+  return item.labelByMode?.[mode] ?? item.label;
+}
