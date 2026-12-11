@@ -188,3 +188,7 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
 .chip.inq-MUST { background: var(--ink); color: #fff; }
 .chip.inq-CHECK { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
 .chip.inq-PENDING { background: var(--pending-bg); color: var(--pending); border: 1px dashed var(--pending); }
+.inq-group { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.inq-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.inq-to { font-size: 13px; color: var(--muted); flex: 1; }
+.inq-group .inquiry { padding-left: 4px; margin: 0; }

@@ -604,47 +604,82 @@ function fmtMoney(v: string, cur: string) {
 
 /* ---------- 询价清单 ---------- */
 
+const questionByRuleId = new Map(rules.questions.map((q) => [q.ruleId, q]));
+
+function CopyButton({ text }: { text: string }) {
+  const { t } = useT();
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      className="no-print"
+      onClick={() => {
+        navigator.clipboard
+          ?.writeText(text)
+          .then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          })
+          .catch(() => {});
+      }}
+    >
+      {copied ? t('copied') : t('copy')}
+    </button>
+  );
+}
+
+/** 询价清单：按收件人分成三组，每组单独复制，开头语各不相同 */
 function Inquiry({ shipment, side }: { shipment: Shipment; side: AppState['side'] }) {
-  const { t, tx } = useT();
+  const { t, tx, lang } = useT();
   const items = inquiryList(shipment, side);
   const mode = shipment.mode;
-  const [copied, setCopied] = useState(false);
   const resolved = resolveTerm(shipment.term);
-  const text = [
-    t('inquiryHeader', { term: resolved?.term ?? shipment.term, place: shipment.namedPlace }),
-    ...items.map((i) => `- ${tx(labelFor(chargeByCode.get(i.code)!, mode))}${i.reason === 'MUST' ? '' : `（${t(`inquiry${i.reason}`)}）`}`),
-  ].join('\n');
+  const ctx = {
+    term: resolved?.term ?? shipment.term,
+    place: shipment.namedPlace,
+    mode: tx(enumLabels[mode]),
+  };
+  const label = (code: string) => tx(labelFor(chargeByCode.get(code)!, mode));
+  const groups = (['MUST', 'CHECK', 'PENDING'] as const)
+    .map((reason) => ({ reason, items: items.filter((i) => i.reason === reason) }))
+    .filter((g) => g.items.length > 0);
+
+  const textFor = (reason: 'MUST' | 'CHECK' | 'PENDING', list: typeof items) => {
+    const lines = list.map((i, n) => {
+      let line = `${n + 1}. ${label(i.code)}`;
+      if (reason === 'PENDING') {
+        const qs = [...new Set(i.ruleIds)].map((id) => questionByRuleId.get(id)).filter(Boolean);
+        if (qs.length) line += `${lang === 'zh' ? '（待确认：' : ' (to confirm: '}${qs.map((q) => tx(labelFor(q!, mode))).join(lang === 'zh' ? '；' : '; ')}${lang === 'zh' ? '）' : ')'}`;
+      }
+      return line;
+    });
+    const key = reason === 'MUST' ? `copyIntro${reason}${side}` : `copyIntro${reason}`;
+    return [t('copyGreeting'), t(key as never, ctx), ...lines, t('copyThanks')].join('\n');
+  };
 
   return (
     <section className="panel no-print">
       <h2>{t('inquiry')}</h2>
       <p className="hint">{t(side === 'SELLER' ? 'inquiryHintSELLER' : 'inquiryHintBUYER')}</p>
-      <p className="hint">{t('inquiryLegend')}</p>
-      {items.length === 0 ? (
+      {groups.length === 0 ? (
         <p>{t('inquiryEmpty')}</p>
       ) : (
-        <>
-          <ul className="inquiry">
-            {items.map((i) => (
-              <li key={i.code}>
-                <span className={`chip inq-${i.reason}`}>{t(`inquiry${i.reason}`)}</span>
-                {tx(labelFor(chargeByCode.get(i.code)!, mode))}
-                {i.ruleIds.length > 0 && <span className="rule-id">{[...new Set(i.ruleIds)].join(', ')}</span>}
-              </li>
-            ))}
-          </ul>
-          <button
-            className="no-print"
-            onClick={() => {
-              navigator.clipboard?.writeText(text).then(() => {
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1500);
-              });
-            }}
-          >
-            {copied ? t('copied') : t('copy')}
-          </button>
-        </>
+        groups.map((g) => (
+          <div key={g.reason} className="inq-group">
+            <div className="inq-head">
+              <span className={`chip inq-${g.reason}`}>{t(`inquiry${g.reason}`)}</span>
+              <span className="inq-to">{t(g.reason === 'MUST' ? (`sendTo${side}` as never) : (`sendTo${g.reason}` as never))}</span>
+              <CopyButton text={textFor(g.reason, g.items)} />
+            </div>
+            <ul className="inquiry">
+              {g.items.map((i) => (
+                <li key={i.code}>
+                  {label(i.code)}
+                  {i.ruleIds.length > 0 && <span className="rule-id">{[...new Set(i.ruleIds)].join(', ')}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
       )}
     </section>
   );
