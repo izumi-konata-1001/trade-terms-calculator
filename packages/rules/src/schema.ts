@@ -45,7 +45,14 @@ export const RulesSchema = z.object({
   edition: z.string(),
   disclaimer: I18n,
   aliases: z.record(TermCode),
-  stages: z.array(z.object({ id: z.string(), label: I18n })),
+  stages: z.array(
+    z.object({
+      id: z.string(),
+      label: I18n,
+      /** 手续类阶段（报关）没有单独的风险，沿用货物当时所在阶段的风险承担方 */
+      riskFollows: z.string().optional(),
+    }),
+  ),
   terms: z.array(
     z.object({
       code: TermCode,

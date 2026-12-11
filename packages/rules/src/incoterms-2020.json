@@ -30,7 +30,8 @@
       "label": {
         "zh": "出口报关",
         "en": "Export clearance"
-      }
+      },
+      "riskFollows": "pre_carriage"
     },
     {
       "id": "origin_port",
@@ -58,7 +59,8 @@
       "label": {
         "zh": "进口清关",
         "en": "Import clearance"
-      }
+      },
+      "riskFollows": "dest_port"
     },
     {
       "id": "delivery",

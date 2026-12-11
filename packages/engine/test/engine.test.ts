@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rules, TERM_CODES } from '@ttc/rules';
-import { calculate, inquiryList, insurancePremium, riskProfile, type ChargeLine, type Shipment } from '../src';
+import { calculate, inquiryList, insurancePremium, milestones, riskProfile, stageRisks, type ChargeLine, type Shipment } from '../src';
 
 // 技术文档的测试基准：总额 4,000 美元，不含关税与税金
 const lines: ChargeLine[] = [
@@ -139,5 +139,35 @@ describe('任何输入下：卖方 + 买方 + 待确认 = 总额', () => {
       const t = r.totals!;
       expect((+t.seller + +t.buyer + +t.pending).toFixed(2)).toBe((+t.total).toFixed(2));
     }
+  });
+});
+
+describe('图示：风险转移点与卖方费用终点', () => {
+  const m = (term: string, a: Shipment['answers'] = {}) => milestones(ship(term, a));
+  it('CIF：风险在主运输开始时转移，费用付到主运输结束，两点分开', () => {
+    expect(m('CIF', { freightIncludesTransit: true }).risk).toMatchObject({ stage: 'main_carriage', position: 'START' });
+    expect(m('CIF', { freightIncludesTransit: true }).costEnd).toMatchObject({ stage: 'main_carriage', position: 'END' });
+    expect(m('CIF').samePoint).toBe(false);
+  });
+  it('FOB：装上船时，风险和费用在同一点', () => {
+    const x = m('FOB');
+    expect(x.risk).toMatchObject({ stage: 'main_carriage', position: 'START' });
+    expect(x.costEnd).toMatchObject({ stage: 'origin_port', position: 'END' });
+    expect(x.samePoint).toBe(true);
+  });
+  it('EXW、DAP：转移发生在段中', () => {
+    expect(m('EXW').risk).toMatchObject({ stage: 'factory', position: 'WITHIN', at: 'origin_loading' });
+    expect(m('EXW').costEnd).toMatchObject({ stage: 'factory', position: 'WITHIN', lastCharge: 'packaging' });
+    expect(m('DAP').risk).toMatchObject({ stage: 'delivery', position: 'WITHIN', at: 'final_unloading' });
+    expect(m('DAP').samePoint).toBe(true);
+  });
+  it('DPU：风险从不转移', () => {
+    expect(m('DPU').risk).toBeNull();
+  });
+  it('报关两段的风险沿用货物所在阶段', () => {
+    const r = stageRisks(ship('CIF'));
+    expect(r.find((x) => x.stage === 'export_clearance')).toEqual({ stage: 'export_clearance', bearers: ['SELLER'], followsStage: 'pre_carriage' });
+    expect(r.find((x) => x.stage === 'import_clearance')).toEqual({ stage: 'import_clearance', bearers: ['BUYER'], followsStage: 'dest_port' });
+    expect(stageRisks(ship('DDP')).find((x) => x.stage === 'import_clearance')!.bearers).toEqual(['SELLER']);
   });
 });

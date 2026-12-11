@@ -26,6 +26,14 @@ describe('rules 2020.1', () => {
     for (const row of [...rules.charges, ...rules.riskStages]) expect(ids.has(row.stage), row.code).toBe(true);
   });
 
+  it('没有风险阶段的流程段都指明了沿用哪一段', () => {
+    for (const st of rules.stages) {
+      const own = rules.riskStages.some((r) => r.stage === st.id);
+      if (own) expect(st.riskFollows, st.id).toBeUndefined();
+      else expect(rules.riskStages.some((r) => r.stage === st.riskFollows), st.id).toBe(true);
+    }
+  });
+
   it('条件判断用到的字段都有对应的问题', () => {
     const asked = new Set(rules.questions.map((q) => q.field));
     for (const row of [...rules.charges, ...rules.riskStages])

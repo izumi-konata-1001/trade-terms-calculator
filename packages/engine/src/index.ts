@@ -259,3 +259,58 @@ export function insurancePremium(costAndFreight: string, rate: string, coverPct 
   if (k.gte(1)) throw new Error('Insurance rate too high');
   return C.div(new Decimal(1).minus(k)).minus(C).toFixed(2);
 }
+
+/* ---------- 图示用：每段的风险、风险转移点和卖方费用终点 ---------- */
+
+export interface StageRisk {
+  stage: string;
+  bearers: Array<'SELLER' | 'BUYER'>;
+  /** 手续类阶段没有自己的风险，沿用 followsStage 的承担方 */
+  followsStage?: string;
+}
+
+export function stageRisks(s: Shipment, r: Rules = defaultRules): StageRisk[] {
+  const { stages } = riskProfile(s, r);
+  if (!stages.length) return [];
+  const bearersOf = (id: string) => stages.filter((x) => x.stage === id).map((x) => x.bearer);
+  return r.stages.map((st) => {
+    if (!st.riskFollows) return { stage: st.id, bearers: [...new Set(bearersOf(st.id))] };
+    const src = bearersOf(st.riskFollows);
+    // 货物停在该阶段末尾时的承担方
+    return { stage: st.id, bearers: src.length ? [src[src.length - 1]] : [], followsStage: st.riskFollows };
+  });
+}
+
+export interface Milestones {
+  /** 风险在哪一段转移：START = 这一段开始时，WITHIN = 这一段中途（at 为具体风险阶段） */
+  risk: { stage: string; position: 'START' | 'WITHIN'; at: string } | null;
+  /** 卖方费用付到哪一段：END = 这一段结束时，WITHIN = 这一段中途（lastCharge 为最后一项卖方费用） */
+  costEnd: { stage: string; position: 'END' | 'WITHIN'; lastCharge: string } | null;
+  /** 两个点是否在同一位置 */
+  samePoint: boolean;
+}
+
+export function milestones(s: Shipment, r: Rules = defaultRules): Milestones {
+  const order = r.stages.map((x) => x.id);
+  const { stages, transferIndex } = riskProfile(s, r);
+  let risk: Milestones['risk'] = null;
+  let riskPos = Infinity;
+  if (transferIndex >= 0) {
+    const t = stages[transferIndex];
+    const first = stages.findIndex((x) => x.stage === t.stage) === transferIndex;
+    risk = { stage: t.stage, position: first ? 'START' : 'WITHIN', at: t.code };
+    riskPos = order.indexOf(t.stage) + (first ? 0 : 0.5);
+  }
+
+  const visible = allocate(s, r).filter((a) => a.payer !== 'NONE' && a.basis.kind !== 'FAULT');
+  const sellerIdx = visible.map((a, i) => (a.payer === 'SELLER' ? i : -1)).filter((i) => i >= 0);
+  let costEnd: Milestones['costEnd'] = null;
+  let costPos = -1;
+  if (sellerIdx.length) {
+    const last = visible[sellerIdx[sellerIdx.length - 1]];
+    const buyerAfter = visible.some((a, i) => i > sellerIdx[sellerIdx.length - 1] && a.stage === last.stage && a.payer === 'BUYER');
+    costEnd = { stage: last.stage, position: buyerAfter ? 'WITHIN' : 'END', lastCharge: last.code };
+    costPos = order.indexOf(last.stage) + (buyerAfter ? 0.5 : 1);
+  }
+  return { risk, costEnd, samePoint: risk !== null && costPos === riskPos };
+}

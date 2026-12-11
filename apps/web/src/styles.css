@@ -148,7 +148,7 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
   .layout { display: block; }
   .layout main { gap: 10px; }
   .panel { border: 1px solid #d1d5db; padding: 10px; break-inside: avoid; }
-  .flow { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .flow { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
   .stage { padding: 4px; }
   .stage-head { font-size: 10px; min-height: 30px; }
   .items { font-size: 9px; }
@@ -162,3 +162,16 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
   .totals { grid-template-columns: repeat(4, 1fr); }
   .msg { padding: 4px 8px; }
 }
+
+/* 风险转移线（段的左边）和卖方费用终点线（段的右边） */
+.stage { position: relative; }
+.stage.risk-start::before, .stage.cost-end::after { content: ''; position: absolute; top: -4px; bottom: -4px; width: 4px; border-radius: 2px; }
+.stage.risk-start::before { left: -5px; background: #b91c1c; }
+.stage.cost-end::after { right: -5px; background: var(--seller); }
+.legend-line { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.legend-line::before { content: ''; width: 4px; height: 16px; border-radius: 2px; }
+.legend-line.risk { color: #b91c1c; } .legend-line.risk::before { background: #b91c1c; }
+.legend-line.cost { color: var(--seller); } .legend-line.cost::before { background: var(--seller); }
+.band-split.faded { opacity: 0.45; }
+.band-label .follows { font-size: 10px; }
+.flow { gap: 10px; }

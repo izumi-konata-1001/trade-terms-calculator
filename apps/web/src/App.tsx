@@ -5,6 +5,8 @@ import {
   effectiveAnswers,
   inquiryList,
   insurancePremium,
+  milestones,
+  stageRisks,
   missingSellerCharges,
   resolveTerm,
   riskProfile,
@@ -106,7 +108,7 @@ function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: 
 
           <Messages result={result} />
 
-          {term && <Diagram alloc={alloc} risk={risk} />}
+          {term && <Diagram shipment={shipment} alloc={alloc} />}
 
           <CostTable state={state} setState={setState} alloc={alloc} result={result} />
 
@@ -314,12 +316,12 @@ function Messages({ result }: { result: Result }) {
 /* ---------- 图示 ---------- */
 
 /** 一段里如果有多个承担方，按出现顺序分成几块显示 */
-function Band({ payers, thin }: { payers: Payer[]; thin?: boolean }) {
+function Band({ payers, thin, faded }: { payers: Payer[]; thin?: boolean; faded?: boolean }) {
   const { t } = useT();
   const distinct = [...new Set(payers.filter((p) => p !== 'NONE'))];
   if (!distinct.length) return <div className={`band empty ${thin ? 'thin' : ''}`}>—</div>;
   return (
-    <div className={`band-split ${thin ? 'thin' : ''}`}>
+    <div className={`band-split ${thin ? 'thin' : ''} ${faded ? 'faded' : ''}`}>
       {distinct.map((p) => (
         <div key={p} className={`band ${p} ${thin ? 'thin' : ''}`}>
           {t(p)}
@@ -329,13 +331,13 @@ function Band({ payers, thin }: { payers: Payer[]; thin?: boolean }) {
   );
 }
 
-function Diagram({ alloc, risk }: { alloc: Allocated[]; risk: ReturnType<typeof riskProfile> }) {
+const riskLabelByCode = new Map(rules.riskStages.map((r) => [r.code, r.label]));
+
+function Diagram({ shipment, alloc }: { shipment: Shipment; alloc: Allocated[] }) {
   const { t, tx } = useT();
   const visible = alloc.filter((a) => a.basis.kind !== 'FAULT' && a.payer !== 'NONE');
-  const stageIds = rules.stages.map((s) => s.id);
-  const transferStage = risk.transferIndex >= 0 ? risk.stages[risk.transferIndex].stage : null;
-  const costEndIdx = Math.max(...visible.filter((a) => a.payer === 'SELLER').map((a) => stageIds.indexOf(a.stage)));
-  const costEndStage = costEndIdx >= 0 ? stageIds[costEndIdx] : null;
+  const risks = new Map(stageRisks(shipment).map((r) => [r.stage, r]));
+  const ms = milestones(shipment);
 
   return (
     <section className="panel">
@@ -344,22 +346,43 @@ function Diagram({ alloc, risk }: { alloc: Allocated[]; risk: ReturnType<typeof 
         <span className="chip SELLER">{t('SELLER')}</span>
         <span className="chip BUYER">{t('BUYER')}</span>
         <span className="chip PENDING">{t('PENDING')}</span>
-        <span className="marker risk">◆ {t('riskTransferMarker')}</span>
-        <span className="marker cost">■ {t('costEndMarker')}</span>
+        <span className="legend-line risk">{t('riskTransferMarker')}</span>
+        <span className="legend-line cost">{t('costEndMarker')}</span>
       </div>
       <ol className="flow">
         {rules.stages.map((st, i) => {
           const charges = visible.filter((a) => a.stage === st.id);
-          const risks = risk.stages.filter((r) => r.stage === st.id);
+          const sr = risks.get(st.id);
+          const riskHere = ms.risk?.stage === st.id ? ms.risk : null;
+          const costHere = ms.costEnd?.stage === st.id ? ms.costEnd : null;
+          const cls = [
+            'stage',
+            riskHere?.position === 'START' ? 'risk-start' : '',
+            costHere?.position === 'END' ? 'cost-end' : '',
+          ].join(' ');
           return (
-            <li key={st.id} className="stage">
+            <li key={st.id} className={cls}>
               <div className="stage-head">
                 <span className="num">{i + 1}</span>
                 {tx(st.label)}
               </div>
               <div className="markers">
-                {transferStage === st.id && <span className="marker risk">◆ {t('riskTransferMarker')}</span>}
-                {costEndStage === st.id && <span className="marker cost">■ {t('costEndMarker')}</span>}
+                {riskHere && (
+                  <span className="marker risk">
+                    ◆{' '}
+                    {riskHere.position === 'START'
+                      ? t('riskAtStart')
+                      : t('riskWithin', { at: tx(riskLabelByCode.get(riskHere.at)) })}
+                  </span>
+                )}
+                {costHere && (
+                  <span className="marker cost">
+                    ■{' '}
+                    {costHere.position === 'END'
+                      ? t('costAtEnd')
+                      : t('costWithin', { at: tx(chargeByCode.get(costHere.lastCharge)?.label) })}
+                  </span>
+                )}
               </div>
               <div className="band-label">{t('costRow')}</div>
               <Band payers={charges.map((c) => c.payer)} />
@@ -371,16 +394,17 @@ function Diagram({ alloc, risk }: { alloc: Allocated[]; risk: ReturnType<typeof 
                   </li>
                 ))}
               </ul>
-              <div className="band-label">{t('riskRow')}</div>
-              <Band payers={risks.map((r) => r.bearer)} thin />
+              <div className="band-label">
+                {t('riskRow')}
+                {sr?.followsStage && <span className="follows"> · {t('riskFollows')}</span>}
+              </div>
+              <Band payers={sr?.bearers ?? []} thin faded={!!sr?.followsStage} />
             </li>
           );
         })}
       </ol>
-      {transferStage === null && <p className="hint">{t('noRiskTransfer')}</p>}
-      {transferStage && costEndStage && stageIds.indexOf(costEndStage) > stageIds.indexOf(transferStage) + 1 && (
-        <p className="callout">{t('splitDifferent')}</p>
-      )}
+      {!ms.risk && <p className="hint">{t('noRiskTransfer')}</p>}
+      {ms.risk && ms.costEnd && !ms.samePoint && <p className="callout">{t('splitDifferent')}</p>}
     </section>
   );
 }
