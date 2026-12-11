@@ -134,3 +134,31 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
   .summary dl { grid-template-columns: 1fr; }
   .app { padding: 12px; }
 }
+
+/* ---------- 打印 / 导出 PDF ---------- */
+@page { size: A4; margin: 12mm; }
+@media print {
+  :root { background: #fff; font-size: 11px; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print, .inputs, .top-actions, .amount-input { display: none !important; }
+  .print-only { display: inline; }
+  dt.print-only, dd.print-only { display: block; }
+  .print-row { display: contents; }
+  .app { padding: 0; max-width: none; }
+  .layout { display: block; }
+  .layout main { gap: 10px; }
+  .panel { border: 1px solid #d1d5db; padding: 10px; break-inside: avoid; }
+  .flow { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+  .stage { padding: 4px; }
+  .stage-head { font-size: 10px; min-height: 30px; }
+  .items { font-size: 9px; }
+  .band { font-size: 10px; padding: 3px 2px; }
+  .costs tr.empty-line { display: none; }
+  .costs tbody:not(:has(tr:not(.empty-line):not(.stage-row))) { display: none; }
+  table { font-size: 10px; }
+  th, td { padding: 3px 6px; }
+  .totals strong { font-size: 14px; }
+  .summary dl { grid-template-columns: 160px 1fr; }
+  .totals { grid-template-columns: repeat(4, 1fr); }
+  .msg { padding: 4px 8px; }
+}

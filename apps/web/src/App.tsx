@@ -81,6 +81,21 @@ function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: 
                 <dd>{tx(term.riskPoint)}</dd>
                 <dt>{t('costPoint')}</dt>
                 <dd>{tx(term.costPoint)}</dd>
+                <dt className="print-only">{t('namedPlace')}</dt>
+                <dd className="print-only">
+                  {shipment.namedPlace} · {tx(enumLabels[shipment.mode])} · {tx(enumLabels[shipment.cargoType])}
+                </dd>
+                {visibleQuestions(shipment, effectiveAnswers(shipment)).map((q) => {
+                  const v = effectiveAnswers(shipment)[q.field];
+                  const shown =
+                    v === undefined ? t('unanswered') : typeof v === 'boolean' ? t(v ? 'yes' : 'no') : tx(q.optionLabels?.[String(v)]);
+                  return (
+                    <div key={q.field} className="print-only print-row">
+                      <dt>{tx(q.label)}</dt>
+                      <dd>{shown}</dd>
+                    </div>
+                  );
+                })}
                 <dt>{t('insurance')}</dt>
                 <dd>
                   <InsuranceText termCode={term.code} risk={risk} />
@@ -500,7 +515,7 @@ function CostTable({
       )}
 
       {missing.length > 0 && (
-        <p className="callout">
+        <p className="callout no-print">
           {t('missingSeller')}{lang === 'zh' ? '：' : ': '}{missing.map((m) => tx(chargeByCode.get(m)!.label)).join(lang === 'zh' ? '、' : ', ')}
         </p>
       )}
@@ -550,7 +565,7 @@ function Inquiry({ shipment }: { shipment: Shipment }) {
   ].join('\n');
 
   return (
-    <section className="panel">
+    <section className="panel no-print">
       <h2>{t('inquiry')}</h2>
       <p className="hint">{t('inquiryHint')}</p>
       {items.length === 0 ? (
