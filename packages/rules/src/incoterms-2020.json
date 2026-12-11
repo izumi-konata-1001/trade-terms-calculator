@@ -1,0 +1,1697 @@
+{
+  "$schemaVersion": 1,
+  "version": "2020.1",
+  "edition": "Incoterms 2020",
+  "disclaimer": {
+    "zh": "Incoterms® 是国际商会（ICC）的注册商标。本工具与 ICC 无关联，规则为自行归纳，不构成法律意见。",
+    "en": "Incoterms® is a registered trademark of the International Chamber of Commerce (ICC). This tool is not affiliated with ICC; rules are the author's own summary and not legal advice."
+  },
+  "aliases": {
+    "DDU": "DAP",
+    "DAT": "DPU"
+  },
+  "stages": [
+    {
+      "id": "factory",
+      "label": {
+        "zh": "工厂备货与装车",
+        "en": "Seller premises & loading"
+      }
+    },
+    {
+      "id": "pre_carriage",
+      "label": {
+        "zh": "起运地内陆运输",
+        "en": "Pre-carriage"
+      }
+    },
+    {
+      "id": "export_clearance",
+      "label": {
+        "zh": "出口报关",
+        "en": "Export clearance"
+      }
+    },
+    {
+      "id": "origin_port",
+      "label": {
+        "zh": "起运港 / 场站",
+        "en": "Origin port / terminal"
+      }
+    },
+    {
+      "id": "main_carriage",
+      "label": {
+        "zh": "主运输",
+        "en": "Main carriage"
+      }
+    },
+    {
+      "id": "dest_port",
+      "label": {
+        "zh": "目的港 / 场站",
+        "en": "Destination port / terminal"
+      }
+    },
+    {
+      "id": "import_clearance",
+      "label": {
+        "zh": "进口清关",
+        "en": "Import clearance"
+      }
+    },
+    {
+      "id": "delivery",
+      "label": {
+        "zh": "派送与卸货",
+        "en": "Delivery & unloading"
+      }
+    }
+  ],
+  "terms": [
+    {
+      "code": "EXW",
+      "group": "E",
+      "modes": [
+        "SEA",
+        "AIR",
+        "RAIL",
+        "ROAD",
+        "MULTIMODAL"
+      ],
+      "name": {
+        "zh": "工厂交货",
+        "en": "Ex Works"
+      },
+      "riskPoint": {
+        "zh": "在指定地点（通常是工厂）交由买方处置时，尚未装车",
+        "en": "When goods are placed at the buyer's disposal at the named place, not loaded"
+      },
+      "costPoint": {
+        "zh": "指定地点，不含装车",
+        "en": "Named place, excluding loading"
+      },
+      "insurance": null
+    },
+    {
+      "code": "FCA",
+      "group": "F",
+      "modes": [
+        "SEA",
+        "AIR",
+        "RAIL",
+        "ROAD",
+        "MULTIMODAL"
+      ],
+      "name": {
+        "zh": "货交承运人",
+        "en": "Free Carrier"
+      },
+      "riskPoint": {
+        "zh": "指定地为卖方场所：装上买方安排的运输工具时；其他地点：卖方车辆到达、备妥待卸时",
+        "en": "Seller premises: once loaded on the buyer's vehicle; elsewhere: on the seller's vehicle at the named place, ready for unloading"
+      },
+      "costPoint": {
+        "zh": "同风险转移点",
+        "en": "Same as risk transfer point"
+      },
+      "insurance": null
+    },
+    {
+      "code": "FAS",
+      "group": "F",
+      "modes": [
+        "SEA"
+      ],
+      "name": {
+        "zh": "船边交货",
+        "en": "Free Alongside Ship"
+      },
+      "riskPoint": {
+        "zh": "货物置于装运港买方指定船舶的船边时",
+        "en": "When goods are placed alongside the vessel at the port of shipment"
+      },
+      "costPoint": {
+        "zh": "装运港船边",
+        "en": "Alongside the vessel at the port of shipment"
+      },
+      "insurance": null
+    },
+    {
+      "code": "FOB",
+      "group": "F",
+      "modes": [
+        "SEA"
+      ],
+      "name": {
+        "zh": "船上交货",
+        "en": "Free On Board"
+      },
+      "riskPoint": {
+        "zh": "货物装上装运港船舶时",
+        "en": "When goods are on board the vessel at the port of shipment"
+      },
+      "costPoint": {
+        "zh": "装运港船上，含装船费",
+        "en": "On board at port of shipment, including loading"
+      },
+      "insurance": null
+    },
+    {
+      "code": "CFR",
+      "group": "C",
+      "modes": [
+        "SEA"
+      ],
+      "name": {
+        "zh": "成本加运费",
+        "en": "Cost and Freight"
+      },
+      "riskPoint": {
+        "zh": "货物装上装运港船舶时",
+        "en": "When goods are on board the vessel at the port of shipment"
+      },
+      "costPoint": {
+        "zh": "指定目的港（卸货费视运输合同而定）",
+        "en": "Named port of destination (discharge depends on the contract of carriage)"
+      },
+      "insurance": null
+    },
+    {
+      "code": "CIF",
+      "group": "C",
+      "modes": [
+        "SEA"
+      ],
+      "name": {
+        "zh": "成本、保险费加运费",
+        "en": "Cost, Insurance and Freight"
+      },
+      "riskPoint": {
+        "zh": "货物装上装运港船舶时",
+        "en": "When goods are on board the vessel at the port of shipment"
+      },
+      "costPoint": {
+        "zh": "指定目的港，另加保险费",
+        "en": "Named port of destination, plus insurance"
+      },
+      "insurance": {
+        "minCover": "ICC_C",
+        "coverPct": 110
+      }
+    },
+    {
+      "code": "CPT",
+      "group": "C",
+      "modes": [
+        "SEA",
+        "AIR",
+        "RAIL",
+        "ROAD",
+        "MULTIMODAL"
+      ],
+      "name": {
+        "zh": "运费付至",
+        "en": "Carriage Paid To"
+      },
+      "riskPoint": {
+        "zh": "货物交给卖方签约的第一承运人时",
+        "en": "When goods are handed to the first carrier contracted by the seller"
+      },
+      "costPoint": {
+        "zh": "指定目的地（卸货费视运输合同而定）",
+        "en": "Named place of destination (unloading depends on the contract of carriage)"
+      },
+      "insurance": null
+    },
+    {
+      "code": "CIP",
+      "group": "C",
+      "modes": [
+        "SEA",
+        "AIR",
+        "RAIL",
+        "ROAD",
+        "MULTIMODAL"
+      ],
+      "name": {
+        "zh": "运费和保险费付至",
+        "en": "Carriage and Insurance Paid To"
+      },
+      "riskPoint": {
+        "zh": "货物交给卖方签约的第一承运人时",
+        "en": "When goods are handed to the first carrier contracted by the seller"
+      },
+      "costPoint": {
+        "zh": "指定目的地，另加保险费",
+        "en": "Named place of destination, plus insurance"
+      },
+      "insurance": {
+        "minCover": "ICC_A",
+        "coverPct": 110
+      }
+    },
+    {
+      "code": "DAP",
+      "group": "D",
+      "modes": [
+        "SEA",
+        "AIR",
+        "RAIL",
+        "ROAD",
+        "MULTIMODAL"
+      ],
+      "name": {
+        "zh": "目的地交货",
+        "en": "Delivered at Place"
+      },
+      "riskPoint": {
+        "zh": "货物到达指定目的地、在运输工具上备妥待卸时",
+        "en": "When goods arrive at the named place, ready for unloading"
+      },
+      "costPoint": {
+        "zh": "指定目的地，不含卸货",
+        "en": "Named place, excluding unloading"
+      },
+      "insurance": null
+    },
+    {
+      "code": "DPU",
+      "group": "D",
+      "modes": [
+        "SEA",
+        "AIR",
+        "RAIL",
+        "ROAD",
+        "MULTIMODAL"
+      ],
+      "name": {
+        "zh": "目的地卸货后交货",
+        "en": "Delivered at Place Unloaded"
+      },
+      "riskPoint": {
+        "zh": "货物在指定目的地卸下后",
+        "en": "When goods are unloaded at the named place"
+      },
+      "costPoint": {
+        "zh": "指定目的地，含卸货",
+        "en": "Named place, including unloading"
+      },
+      "insurance": null
+    },
+    {
+      "code": "DDP",
+      "group": "D",
+      "modes": [
+        "SEA",
+        "AIR",
+        "RAIL",
+        "ROAD",
+        "MULTIMODAL"
+      ],
+      "name": {
+        "zh": "完税后交货",
+        "en": "Delivered Duty Paid"
+      },
+      "riskPoint": {
+        "zh": "货物到达指定目的地、完成进口清关、在运输工具上备妥待卸时",
+        "en": "When goods arrive at the named place, cleared for import, ready for unloading"
+      },
+      "costPoint": {
+        "zh": "指定目的地，含进口税费，不含卸货",
+        "en": "Named place, including import duties, excluding unloading"
+      },
+      "insurance": null
+    }
+  ],
+  "charges": [
+    {
+      "code": "packaging",
+      "stage": "factory",
+      "label": {
+        "zh": "包装、标记、核查",
+        "en": "Packaging, marking, checking"
+      },
+      "allocation": {
+        "EXW": "SELLER",
+        "FCA": "SELLER",
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "origin_loading",
+      "stage": "factory",
+      "label": {
+        "zh": "工厂装车",
+        "en": "Loading at seller premises"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "SELLER",
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "pre_carriage",
+      "stage": "pre_carriage",
+      "label": {
+        "zh": "起运地内陆拖车",
+        "en": "Pre-carriage (origin trucking)"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": {
+          "ruleId": "C01",
+          "field": "originPlaceType",
+          "cases": {
+            "SELLER_PREMISES": "BUYER",
+            "OTHER": "SELLER"
+          },
+          "default": "BUYER"
+        },
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "export_clearance",
+      "stage": "export_clearance",
+      "label": {
+        "zh": "出口报关、许可及出口税费",
+        "en": "Export clearance, licences & duties"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "SELLER",
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "origin_thc",
+      "stage": "origin_port",
+      "label": {
+        "zh": "起运港 THC / 码头操作",
+        "en": "Origin THC / terminal handling"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "origin_docs",
+      "stage": "origin_port",
+      "label": {
+        "zh": "订舱、文件、提单费",
+        "en": "Booking, documentation & B/L fees"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": {
+          "ruleId": "C02",
+          "field": "originLocalCharges",
+          "cases": {
+            "RULE": "BUYER",
+            "CN_PRACTICE": "SELLER"
+          },
+          "default": "BUYER"
+        },
+        "FOB": {
+          "ruleId": "C02",
+          "field": "originLocalCharges",
+          "cases": {
+            "RULE": "BUYER",
+            "CN_PRACTICE": "SELLER"
+          },
+          "default": "BUYER"
+        },
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "vessel_loading",
+      "stage": "origin_port",
+      "label": {
+        "zh": "装船（装上主运输工具）",
+        "en": "Loading on board / main carrier"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "main_freight",
+      "stage": "main_carriage",
+      "label": {
+        "zh": "主运费及附加费",
+        "en": "Main freight & surcharges"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "cargo_insurance",
+      "stage": "main_carriage",
+      "label": {
+        "zh": "货运保险",
+        "en": "Cargo insurance"
+      },
+      "allocation": {
+        "EXW": "NONE",
+        "FCA": "NONE",
+        "FAS": "NONE",
+        "FOB": "NONE",
+        "CFR": "NONE",
+        "CIF": "SELLER",
+        "CPT": "NONE",
+        "CIP": "SELLER",
+        "DAP": "NONE",
+        "DPU": "NONE",
+        "DDP": "NONE"
+      }
+    },
+    {
+      "code": "transit_clearance",
+      "stage": "main_carriage",
+      "label": {
+        "zh": "过境国清关费用",
+        "en": "Transit clearance"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": {
+          "ruleId": "C04",
+          "field": "freightIncludesTransit",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "PENDING"
+        },
+        "CIF": {
+          "ruleId": "C04",
+          "field": "freightIncludesTransit",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "PENDING"
+        },
+        "CPT": {
+          "ruleId": "C04",
+          "field": "freightIncludesTransit",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "PENDING"
+        },
+        "CIP": {
+          "ruleId": "C04",
+          "field": "freightIncludesTransit",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "PENDING"
+        },
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "vessel_discharge",
+      "stage": "dest_port",
+      "label": {
+        "zh": "目的港卸船费",
+        "en": "Discharge at destination port"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": {
+          "ruleId": "C05",
+          "field": "freightIncludesDestTerminal",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "PENDING"
+        },
+        "CIF": {
+          "ruleId": "C05",
+          "field": "freightIncludesDestTerminal",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "PENDING"
+        },
+        "CPT": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": {
+              "ruleId": "C05",
+              "field": "freightIncludesDestTerminal",
+              "cases": {
+                "true": "SELLER",
+                "false": "BUYER"
+              },
+              "default": "PENDING"
+            }
+          },
+          "default": "SELLER"
+        },
+        "CIP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": {
+              "ruleId": "C05",
+              "field": "freightIncludesDestTerminal",
+              "cases": {
+                "true": "SELLER",
+                "false": "BUYER"
+              },
+              "default": "PENDING"
+            }
+          },
+          "default": "SELLER"
+        },
+        "DAP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": {
+              "ruleId": "C05",
+              "field": "freightIncludesDestTerminal",
+              "cases": {
+                "true": "SELLER",
+                "false": "BUYER"
+              },
+              "default": "PENDING"
+            }
+          },
+          "default": "SELLER"
+        },
+        "DPU": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "SELLER"
+          },
+          "default": "SELLER"
+        },
+        "DDP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": {
+              "ruleId": "C05",
+              "field": "freightIncludesDestTerminal",
+              "cases": {
+                "true": "SELLER",
+                "false": "BUYER"
+              },
+              "default": "PENDING"
+            }
+          },
+          "default": "SELLER"
+        }
+      }
+    },
+    {
+      "code": "dest_thc",
+      "stage": "dest_port",
+      "label": {
+        "zh": "目的港 THC / 码头操作",
+        "en": "Destination THC / terminal handling"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": {
+          "ruleId": "C05",
+          "field": "freightIncludesDestTerminal",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "PENDING"
+        },
+        "CIF": {
+          "ruleId": "C05",
+          "field": "freightIncludesDestTerminal",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "PENDING"
+        },
+        "CPT": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": {
+              "ruleId": "C05",
+              "field": "freightIncludesDestTerminal",
+              "cases": {
+                "true": "SELLER",
+                "false": "BUYER"
+              },
+              "default": "PENDING"
+            }
+          },
+          "default": "SELLER"
+        },
+        "CIP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": {
+              "ruleId": "C05",
+              "field": "freightIncludesDestTerminal",
+              "cases": {
+                "true": "SELLER",
+                "false": "BUYER"
+              },
+              "default": "PENDING"
+            }
+          },
+          "default": "SELLER"
+        },
+        "DAP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": {
+              "ruleId": "C05",
+              "field": "freightIncludesDestTerminal",
+              "cases": {
+                "true": "SELLER",
+                "false": "BUYER"
+              },
+              "default": "PENDING"
+            }
+          },
+          "default": "SELLER"
+        },
+        "DPU": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "SELLER"
+          },
+          "default": "SELLER"
+        },
+        "DDP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": {
+              "ruleId": "C05",
+              "field": "freightIncludesDestTerminal",
+              "cases": {
+                "true": "SELLER",
+                "false": "BUYER"
+              },
+              "default": "PENDING"
+            }
+          },
+          "default": "SELLER"
+        }
+      }
+    },
+    {
+      "code": "import_clearance",
+      "stage": "import_clearance",
+      "label": {
+        "zh": "进口报关及许可",
+        "en": "Import clearance & licences"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": "BUYER",
+        "DPU": "BUYER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "import_duty",
+      "stage": "import_clearance",
+      "label": {
+        "zh": "进口关税",
+        "en": "Import duty"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": "BUYER",
+        "DPU": "BUYER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "import_vat",
+      "stage": "import_clearance",
+      "label": {
+        "zh": "进口增值税及其他税",
+        "en": "Import VAT & other taxes"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": "BUYER",
+        "DPU": "BUYER",
+        "DDP": {
+          "ruleId": "C08",
+          "field": "ddpVatExcluded",
+          "cases": {
+            "true": "BUYER",
+            "false": "SELLER"
+          },
+          "default": "SELLER"
+        }
+      }
+    },
+    {
+      "code": "on_carriage",
+      "stage": "delivery",
+      "label": {
+        "zh": "目的地内陆派送",
+        "en": "On-carriage (destination delivery)"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        },
+        "CIP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        },
+        "DAP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        },
+        "DPU": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        },
+        "DDP": {
+          "ruleId": "C06",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        }
+      }
+    },
+    {
+      "code": "final_unloading",
+      "stage": "delivery",
+      "label": {
+        "zh": "目的地卸货",
+        "en": "Unloading at final destination"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": {
+          "ruleId": "C07",
+          "field": "freightIncludesUnloading",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "BUYER"
+        },
+        "CIP": {
+          "ruleId": "C07",
+          "field": "freightIncludesUnloading",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "BUYER"
+        },
+        "DAP": {
+          "ruleId": "C07",
+          "field": "freightIncludesUnloading",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "BUYER"
+        },
+        "DPU": "SELLER",
+        "DDP": {
+          "ruleId": "C07",
+          "field": "freightIncludesUnloading",
+          "cases": {
+            "true": "SELLER",
+            "false": "BUYER"
+          },
+          "default": "BUYER"
+        }
+      }
+    },
+    {
+      "code": "demurrage_storage",
+      "stage": "delivery",
+      "label": {
+        "zh": "滞港、滞箱、仓储费",
+        "en": "Demurrage, detention & storage"
+      },
+      "allocation": {
+        "EXW": "FAULT",
+        "FCA": "FAULT",
+        "FAS": "FAULT",
+        "FOB": "FAULT",
+        "CFR": "FAULT",
+        "CIF": "FAULT",
+        "CPT": "FAULT",
+        "CIP": "FAULT",
+        "DAP": "FAULT",
+        "DPU": "FAULT",
+        "DDP": "FAULT"
+      }
+    }
+  ],
+  "riskStages": [
+    {
+      "code": "at_factory",
+      "stage": "factory",
+      "label": {
+        "zh": "工厂备货，尚未交付",
+        "en": "At seller premises, before delivery"
+      },
+      "allocation": {
+        "EXW": "SELLER",
+        "FCA": "SELLER",
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "origin_loading",
+      "stage": "factory",
+      "label": {
+        "zh": "工厂装车",
+        "en": "Loading at seller premises"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "SELLER",
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "SELLER",
+        "CIP": "SELLER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "pre_carriage",
+      "stage": "pre_carriage",
+      "label": {
+        "zh": "起运地内陆运输",
+        "en": "Pre-carriage"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": {
+          "ruleId": "R01",
+          "field": "originPlaceType",
+          "cases": {
+            "SELLER_PREMISES": "BUYER",
+            "OTHER": "SELLER"
+          },
+          "default": "BUYER"
+        },
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": {
+          "ruleId": "R01",
+          "field": "originPlaceType",
+          "cases": {
+            "SELLER_PREMISES": "BUYER",
+            "OTHER": "SELLER"
+          },
+          "default": "BUYER"
+        },
+        "CIP": {
+          "ruleId": "R01",
+          "field": "originPlaceType",
+          "cases": {
+            "SELLER_PREMISES": "BUYER",
+            "OTHER": "SELLER"
+          },
+          "default": "BUYER"
+        },
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "origin_terminal",
+      "stage": "origin_port",
+      "label": {
+        "zh": "起运港码头、堆场",
+        "en": "Origin terminal / yard"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "SELLER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "vessel_loading",
+      "stage": "origin_port",
+      "label": {
+        "zh": "装船过程（船边到船上）",
+        "en": "Loading on board"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "SELLER",
+        "CFR": "SELLER",
+        "CIF": "SELLER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "main_carriage",
+      "stage": "main_carriage",
+      "label": {
+        "zh": "主运输",
+        "en": "Main carriage"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": "SELLER",
+        "DPU": "SELLER",
+        "DDP": "SELLER"
+      }
+    },
+    {
+      "code": "dest_terminal",
+      "stage": "dest_port",
+      "label": {
+        "zh": "目的港卸船、码头",
+        "en": "Destination discharge & terminal"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": {
+          "ruleId": "R03",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        },
+        "DPU": {
+          "ruleId": "R03",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "SELLER"
+          },
+          "default": "SELLER"
+        },
+        "DDP": {
+          "ruleId": "R03",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        }
+      }
+    },
+    {
+      "code": "on_carriage",
+      "stage": "delivery",
+      "label": {
+        "zh": "目的地内陆运输",
+        "en": "On-carriage"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": {
+          "ruleId": "R03",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        },
+        "DPU": {
+          "ruleId": "R03",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        },
+        "DDP": {
+          "ruleId": "R03",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        }
+      }
+    },
+    {
+      "code": "final_unloading",
+      "stage": "delivery",
+      "label": {
+        "zh": "目的地卸货",
+        "en": "Unloading at destination"
+      },
+      "allocation": {
+        "EXW": "BUYER",
+        "FCA": "BUYER",
+        "FAS": "BUYER",
+        "FOB": "BUYER",
+        "CFR": "BUYER",
+        "CIF": "BUYER",
+        "CPT": "BUYER",
+        "CIP": "BUYER",
+        "DAP": "BUYER",
+        "DPU": {
+          "ruleId": "R03",
+          "field": "destinationType",
+          "cases": {
+            "INLAND": "SELLER",
+            "PORT": "BUYER"
+          },
+          "default": "SELLER"
+        },
+        "DDP": "BUYER"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "field": "originPlaceType",
+      "ruleId": "C01",
+      "terms": [
+        "FCA",
+        "CPT",
+        "CIP"
+      ],
+      "type": "enum",
+      "options": [
+        "SELLER_PREMISES",
+        "OTHER"
+      ],
+      "default": "SELLER_PREMISES",
+      "label": {
+        "zh": "交货 / 交第一承运人的地点",
+        "en": "Place of delivery / handover to first carrier"
+      },
+      "optionLabels": {
+        "SELLER_PREMISES": {
+          "zh": "卖方工厂",
+          "en": "Seller premises"
+        },
+        "OTHER": {
+          "zh": "码头、机场或货代仓库",
+          "en": "Terminal, airport or forwarder warehouse"
+        }
+      }
+    },
+    {
+      "field": "originLocalCharges",
+      "ruleId": "C02",
+      "terms": [
+        "FAS",
+        "FOB"
+      ],
+      "type": "enum",
+      "options": [
+        "RULE",
+        "CN_PRACTICE"
+      ],
+      "default": "RULE",
+      "label": {
+        "zh": "起运港订舱、文件费",
+        "en": "Origin booking & documentation fees"
+      },
+      "optionLabels": {
+        "RULE": {
+          "zh": "按规则：买方付",
+          "en": "Per rules: buyer pays"
+        },
+        "CN_PRACTICE": {
+          "zh": "按中国 FOB 惯例：发货人付",
+          "en": "China FOB practice: shipper pays"
+        }
+      }
+    },
+    {
+      "field": "freightIncludesTransit",
+      "ruleId": "C04",
+      "terms": [
+        "CFR",
+        "CIF",
+        "CPT",
+        "CIP"
+      ],
+      "type": "tristate",
+      "label": {
+        "zh": "卖方运费是否已含过境费用？",
+        "en": "Does the seller's freight include transit charges?"
+      }
+    },
+    {
+      "field": "destinationType",
+      "ruleId": "C06",
+      "terms": [
+        "CPT",
+        "CIP",
+        "DAP",
+        "DPU",
+        "DDP"
+      ],
+      "type": "enum",
+      "options": [
+        "INLAND",
+        "PORT"
+      ],
+      "default": "INLAND",
+      "label": {
+        "zh": "指定目的地类型",
+        "en": "Named destination type"
+      },
+      "optionLabels": {
+        "INLAND": {
+          "zh": "内陆地点",
+          "en": "Inland place"
+        },
+        "PORT": {
+          "zh": "目的港 / 场站",
+          "en": "Destination port / terminal"
+        }
+      }
+    },
+    {
+      "field": "freightIncludesDestTerminal",
+      "ruleId": "C05",
+      "terms": [
+        "CFR",
+        "CIF"
+      ],
+      "alsoWhen": {
+        "field": "destinationType",
+        "in": [
+          "PORT"
+        ],
+        "terms": [
+          "CPT",
+          "CIP",
+          "DAP",
+          "DDP"
+        ]
+      },
+      "type": "tristate",
+      "label": {
+        "zh": "卖方运费是否已含目的港卸船和 THC？",
+        "en": "Does the seller's freight include destination discharge & THC?"
+      }
+    },
+    {
+      "field": "freightIncludesUnloading",
+      "ruleId": "C07",
+      "terms": [
+        "CPT",
+        "CIP",
+        "DAP",
+        "DDP"
+      ],
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh": "卖方运输合同已含目的地卸货",
+        "en": "Seller's contract of carriage includes final unloading"
+      }
+    },
+    {
+      "field": "ddpVatExcluded",
+      "ruleId": "C08",
+      "terms": [
+        "DDP"
+      ],
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh": "合同写明 DDP 不含增值税（VAT excluded）",
+        "en": "Contract says DDP, VAT excluded"
+      }
+    },
+    {
+      "field": "letterOfCredit",
+      "ruleId": "G03",
+      "terms": [
+        "FCA"
+      ],
+      "type": "boolean",
+      "default": false,
+      "label": {
+        "zh": "使用信用证结算",
+        "en": "Paid by letter of credit"
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "id": "SEA_ONLY",
+      "level": "ERROR",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "FAS",
+            "FOB",
+            "CFR",
+            "CIF"
+          ]
+        },
+        {
+          "field": "mode",
+          "notIn": [
+            "SEA"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "FAS、FOB、CFR、CIF 仅适用于海运和内河运输。空运、铁路、公路或多式联运建议改用 FCA、CPT、CIP。",
+        "en": "FAS, FOB, CFR and CIF are for sea and inland waterway only. Use FCA, CPT or CIP for other modes."
+      }
+    },
+    {
+      "id": "G01",
+      "level": "WARN",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "FAS",
+            "FOB",
+            "CFR",
+            "CIF"
+          ]
+        },
+        {
+          "field": "cargoType",
+          "in": [
+            "CONTAINER",
+            "LCL"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "集装箱通常在堆场交接，但这四个术语要到船边或装船才转移风险，中间这段风险仍在卖方。ICC 建议改用 FCA、CPT、CIP。",
+        "en": "Containers are usually handed over at the terminal, yet risk under these terms passes only alongside or on board. ICC recommends FCA, CPT or CIP instead."
+      }
+    },
+    {
+      "id": "G02",
+      "level": "WARN",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "EXW"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "EXW 下出口报关归买方，境外买方往往无法在出口国报关和退税。建议改用 FCA。",
+        "en": "Under EXW the buyer handles export clearance, which a foreign buyer often cannot do. Consider FCA."
+      }
+    },
+    {
+      "id": "DDP_IMPORTER",
+      "level": "WARN",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "DDP"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "选择 DDP 前，请确认卖方能否在进口国登记为进口人，以及进口增值税能否抵扣。",
+        "en": "Before using DDP, confirm the seller can act as importer of record and whether import VAT can be recovered."
+      }
+    },
+    {
+      "id": "G03",
+      "level": "INFO",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "FCA"
+          ]
+        },
+        {
+          "field": "letterOfCredit",
+          "in": [
+            true
+          ]
+        }
+      ],
+      "message": {
+        "zh": "使用信用证时，可约定由买方指示承运人在装船后向卖方签发已装船提单。",
+        "en": "With a letter of credit, the parties may agree that the buyer instructs the carrier to issue an on-board B/L to the seller."
+      }
+    },
+    {
+      "id": "C03_CIF",
+      "level": "INFO",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "CIF"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "CIF 卖方须投保，最低险别为协会货物条款 (C)，保额至少为合同价的 110%。双方可约定更高险别。",
+        "en": "Under CIF the seller must insure to at least Institute Cargo Clauses (C), for 110% of the contract price, unless agreed otherwise."
+      }
+    },
+    {
+      "id": "C03_CIP",
+      "level": "INFO",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "CIP"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "CIP 卖方须投保，最低险别为协会货物条款 (A)，保额至少为合同价的 110%。",
+        "en": "Under CIP the seller must insure to Institute Cargo Clauses (A), for at least 110% of the contract price."
+      }
+    },
+    {
+      "id": "R02",
+      "level": "INFO",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "CFR",
+            "CIF",
+            "CPT",
+            "CIP"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "注意：风险在起运地就已转给买方，但运费由卖方付到目的地。运输途中的货损由买方承担。",
+        "en": "Note: risk passes to the buyer at origin, while the seller pays carriage to destination. Transit loss is the buyer's risk."
+      }
+    },
+    {
+      "id": "R04",
+      "level": "INFO",
+      "when": [
+        {
+          "field": "term",
+          "in": [
+            "DAP",
+            "DPU"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "如果买方未及时办好进口清关导致货物滞留，自约定交货日起风险提前转给买方，相关费用也归买方。",
+        "en": "If the buyer fails to clear import and the goods are held, risk passes early from the agreed delivery date and resulting costs fall on the buyer."
+      }
+    },
+    {
+      "id": "G04",
+      "level": "INFO",
+      "when": [
+        {
+          "field": "cargoType",
+          "in": [
+            "BREAKBULK"
+          ]
+        }
+      ],
+      "message": {
+        "zh": "散杂货的装卸费还取决于班轮条款（Liner、FIO、FIOST 等），它和贸易术语是两件事，请分别核对，避免漏算或重复计费。",
+        "en": "For breakbulk, liner terms (Liner, FIO, FIOST…) decide whether loading/discharge is in the freight. Check them separately from the trade term."
+      }
+    }
+  ],
+  "engineMessages": {
+    "NO_NAMED_PLACE": {
+      "level": "ERROR",
+      "message": {
+        "zh": "请填写指定地点。",
+        "en": "Please enter the named place."
+      }
+    },
+    "MISSING_FX": {
+      "level": "ERROR",
+      "message": {
+        "zh": "缺少 {currency} 兑结算币种的汇率。",
+        "en": "Missing exchange rate for {currency}."
+      }
+    },
+    "INSURANCE_NO_OBLIGATION": {
+      "level": "WARN",
+      "message": {
+        "zh": "该术语下双方都没有投保义务。已填保费，请指定由谁承担，指定前计入“待确认”。建议由承担途中风险的一方投保。",
+        "en": "Neither party must insure under this term. Choose who pays the premium; until then it is pending. The party bearing transit risk should usually insure."
+      }
+    },
+    "FAULT_UNASSIGNED": {
+      "level": "WARN",
+      "message": {
+        "zh": "滞港、滞箱、仓储费按谁造成谁承担，请指定责任方，指定前计入“待确认”。",
+        "en": "Demurrage and storage fall on the party at fault. Choose who pays; until then it is pending."
+      }
+    },
+    "PENDING_CONDITION": {
+      "level": "WARN",
+      "message": {
+        "zh": "有费用取决于尚未回答的条件，已计入“待确认”。",
+        "en": "Some charges depend on unanswered questions and are pending."
+      }
+    },
+    "ALIAS": {
+      "level": "INFO",
+      "message": {
+        "zh": "{from} 是旧版术语，2020 版已删除，已按 {to} 计算，请与对方确认。",
+        "en": "{from} was removed in Incoterms 2020; calculated as {to}. Please confirm with your counterparty."
+      }
+    }
+  }
+}
