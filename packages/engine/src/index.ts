@@ -226,26 +226,37 @@ export function parseAmount(s: string): Decimal | null {
   }
 }
 
-const DEST_STAGES = new Set(['dest_port', 'import_clearance', 'delivery']);
+export type Side = 'SELLER' | 'BUYER';
 
 export interface InquiryItem {
   code: string;
-  reason: 'SELLER_DEST' | 'PENDING';
+  /** MUST = 须向对方国家代理询价；CHECK = 已含在运费里，向承运人核对即可；PENDING = 条件未回答 */
+  reason: 'MUST' | 'CHECK' | 'PENDING';
   ruleIds: string[];
 }
 
-/** 询价清单：目的国由卖方承担的费用（须向海外代理询价），以及因条件未回答而待确认的项 */
-export function inquiryList(s: Shipment, r: Rules = defaultRules): InquiryItem[] {
-  return allocate(s, r)
-    .filter((a) => (a.payer === 'SELLER' && DEST_STAGES.has(a.stage)) || a.basis.kind === 'UNANSWERED')
-    .map((a) => ({ code: a.code, reason: a.payer === 'SELLER' ? 'SELLER_DEST' : 'PENDING', ruleIds: a.basis.ruleIds }));
+/**
+ * 询价清单。side 为用户代表的一方：
+ * 卖方要向目的国代理询价，买方要向起运国代理询价，只列由己方承担的费用；条件未回答的项双方都列出。
+ */
+export function inquiryList(s: Shipment, side: Side = 'SELLER', r: Rules = defaultRules): InquiryItem[] {
+  const far = new Set(r.farSide[side]);
+  const answers = effectiveAnswers(s, r);
+  const inFreight = new Set(r.questions.filter((q) => q.includedInFreight && answers[q.field] === true).map((q) => q.ruleId));
+  const items: InquiryItem[] = [];
+  for (const a of allocate(s, r)) {
+    if (a.basis.kind === 'UNANSWERED') items.push({ code: a.code, reason: 'PENDING', ruleIds: a.basis.ruleIds });
+    else if (a.payer === side && far.has(a.stage))
+      items.push({ code: a.code, reason: a.basis.ruleIds.some((id) => inFreight.has(id)) ? 'CHECK' : 'MUST', ruleIds: a.basis.ruleIds });
+  }
+  return items;
 }
 
-/** 卖方必须承担但还没填金额的费用，用来提醒报价漏项（不含包装） */
-export function missingSellerCharges(s: Shipment, lines: ChargeLine[], r: Rules = defaultRules): string[] {
+/** 由 side 承担但还没填金额的费用，用来提醒报价漏项（不含包装） */
+export function missingCharges(s: Shipment, lines: ChargeLine[], side: Side = 'SELLER', r: Rules = defaultRules): string[] {
   const filled = new Set(lines.filter((l) => !(parseAmount(l.amount) ?? new Decimal(0)).isZero()).map((l) => l.code));
   return allocate(s, r)
-    .filter((a) => a.payer === 'SELLER' && !filled.has(a.code) && a.code !== 'packaging')
+    .filter((a) => a.payer === side && !filled.has(a.code) && a.code !== 'packaging')
     .map((a) => a.code);
 }
 

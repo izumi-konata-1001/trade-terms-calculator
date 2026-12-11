@@ -1444,7 +1444,8 @@
       "label": {
         "zh": "卖方运费是否已含过境费用？",
         "en": "Does the seller's freight include transit charges?"
-      }
+      },
+      "includedInFreight": true
     },
     {
       "field": "destinationType",
@@ -1514,7 +1515,8 @@
           "zh": "卖方运费是否已含目的机场卸机和货站费？",
           "en": "Does the seller's freight include unloading and terminal handling at the destination airport?"
         }
-      }
+      },
+      "includedInFreight": true
     },
     {
       "field": "freightIncludesUnloading",
@@ -1530,7 +1532,8 @@
       "label": {
         "zh": "卖方运输合同已含目的地卸货",
         "en": "Seller's contract of carriage includes final unloading"
-      }
+      },
+      "includedInFreight": true
     },
     {
       "field": "ddpVatExcluded",
@@ -1793,5 +1796,18 @@
         "en": "{from} was removed in Incoterms 2020; calculated as {to}. Please confirm with your counterparty."
       }
     }
+  },
+  "farSide": {
+    "SELLER": [
+      "dest_port",
+      "import_clearance",
+      "delivery"
+    ],
+    "BUYER": [
+      "factory",
+      "pre_carriage",
+      "export_clearance",
+      "origin_port"
+    ]
   }
 }

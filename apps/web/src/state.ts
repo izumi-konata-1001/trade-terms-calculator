@@ -10,6 +10,8 @@ export interface LineInput {
 }
 
 export interface AppState {
+  /** 用户代表的一方，决定询价清单和漏项提醒 */
+  side: 'SELLER' | 'BUYER';
   shipment: Shipment;
   lines: Record<string, LineInput>;
 }
@@ -32,6 +34,7 @@ export function demoState(): AppState {
   };
   for (const [k, v] of Object.entries(demo)) lines[k].amount = v;
   return {
+    side: 'SELLER',
     shipment: {
       term: 'CIF',
       namedPlace: 'Auckland',
@@ -72,7 +75,7 @@ export function loadState(): AppState {
       const parsed = JSON.parse(raw) as AppState;
       // 规则表新增费用时补上空行
       const base = blankLines(parsed.shipment.settlementCurrency);
-      return { ...parsed, lines: { ...base, ...parsed.lines } };
+      return { ...parsed, side: parsed.side ?? 'SELLER', lines: { ...base, ...parsed.lines } };
     }
   } catch {
     /* ignore */

@@ -7,7 +7,7 @@ import {
   insurancePremium,
   milestones,
   stageRisks,
-  missingSellerCharges,
+  missingCharges,
   resolveTerm,
   riskProfile,
   type Allocated,
@@ -69,6 +69,7 @@ function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: 
 
       <div className="layout">
         <aside className="panel inputs">
+          <SidePicker side={state.side} setSide={(side) => setState({ ...state, side })} />
           <ShipmentForm shipment={shipment} setShipment={setShipment} lines={state.lines} />
         </aside>
 
@@ -112,7 +113,7 @@ function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: 
 
           <CostTable state={state} setState={setState} alloc={alloc} result={result} />
 
-          <Inquiry shipment={shipment} />
+          <Inquiry shipment={shipment} side={state.side} />
 
           <Compare state={state} />
 
@@ -129,6 +130,23 @@ function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: 
 }
 
 /* ---------- 输入 ---------- */
+
+function SidePicker({ side, setSide }: { side: AppState['side']; setSide: (s: AppState['side']) => void }) {
+  const { t } = useT();
+  return (
+    <div className="side-picker no-print">
+      <div className="side-label">{t('side')}</div>
+      <div className="segmented" role="radiogroup" aria-label={t('side')}>
+        {(['SELLER', 'BUYER'] as const).map((x) => (
+          <button key={x} role="radio" aria-checked={side === x} className={side === x ? `on ${x}` : ''} onClick={() => setSide(x)}>
+            {t(x)}
+          </button>
+        ))}
+      </div>
+      <p className="hint">{t('sideHint')}</p>
+    </div>
+  );
+}
 
 function ShipmentForm({
   shipment,
@@ -441,7 +459,7 @@ function CostTable({
   const resultMap = new Map(result.lines.map((l) => [l.code, l]));
   const setLine = (code: string, patch: Partial<AppState['lines'][string]>) =>
     setState({ ...state, lines: { ...state.lines, [code]: { ...state.lines[code], ...patch } } });
-  const missing = missingSellerCharges(state.shipment, toChargeLines(state.lines));
+  const missing = missingCharges(state.shipment, toChargeLines(state.lines), state.side);
 
   const [c, setC] = useState('');
   const [rate, setRate] = useState('0.3');
@@ -542,19 +560,25 @@ function CostTable({
 
       {missing.length > 0 && (
         <p className="callout no-print">
-          {t('missingSeller')}{lang === 'zh' ? '：' : ': '}{missing.map((m) => tx(labelFor(chargeByCode.get(m)!, mode))).join(lang === 'zh' ? '、' : ', ')}
+          {t('missingSide', { side: t(state.side) })}{lang === 'zh' ? '：' : ': '}{missing.map((m) => tx(labelFor(chargeByCode.get(m)!, mode))).join(lang === 'zh' ? '、' : ', ')}
         </p>
       )}
 
       <h3>{t('totals')}</h3>
       {result.totals ? (
         <div className="totals">
-          <div className="total SELLER">
-            <span>{t('SELLER')}</span>
+          <div className={`total SELLER ${state.side === 'SELLER' ? 'ours' : ''}`}>
+            <span>
+              {t('SELLER')}
+              {state.side === 'SELLER' && ` · ${t('ourSide')}`}
+            </span>
             <strong>{fmtMoney(result.totals.seller, state.shipment.settlementCurrency)}</strong>
           </div>
-          <div className="total BUYER">
-            <span>{t('BUYER')}</span>
+          <div className={`total BUYER ${state.side === 'BUYER' ? 'ours' : ''}`}>
+            <span>
+              {t('BUYER')}
+              {state.side === 'BUYER' && ` · ${t('ourSide')}`}
+            </span>
             <strong>{fmtMoney(result.totals.buyer, state.shipment.settlementCurrency)}</strong>
           </div>
           <div className="total PENDING">
@@ -580,21 +604,22 @@ function fmtMoney(v: string, cur: string) {
 
 /* ---------- 询价清单 ---------- */
 
-function Inquiry({ shipment }: { shipment: Shipment }) {
+function Inquiry({ shipment, side }: { shipment: Shipment; side: AppState['side'] }) {
   const { t, tx } = useT();
-  const items = inquiryList(shipment);
+  const items = inquiryList(shipment, side);
   const mode = shipment.mode;
   const [copied, setCopied] = useState(false);
   const resolved = resolveTerm(shipment.term);
   const text = [
     t('inquiryHeader', { term: resolved?.term ?? shipment.term, place: shipment.namedPlace }),
-    ...items.map((i) => `- ${tx(labelFor(chargeByCode.get(i.code)!, mode))}${i.reason === 'PENDING' ? `（${t('inquiryConfirm')}）` : ''}`),
+    ...items.map((i) => `- ${tx(labelFor(chargeByCode.get(i.code)!, mode))}${i.reason === 'MUST' ? '' : `（${t(`inquiry${i.reason}`)}）`}`),
   ].join('\n');
 
   return (
     <section className="panel no-print">
       <h2>{t('inquiry')}</h2>
-      <p className="hint">{t('inquiryHint')}</p>
+      <p className="hint">{t(side === 'SELLER' ? 'inquiryHintSELLER' : 'inquiryHintBUYER')}</p>
+      <p className="hint">{t('inquiryLegend')}</p>
       {items.length === 0 ? (
         <p>{t('inquiryEmpty')}</p>
       ) : (
@@ -602,9 +627,7 @@ function Inquiry({ shipment }: { shipment: Shipment }) {
           <ul className="inquiry">
             {items.map((i) => (
               <li key={i.code}>
-                <span className={`chip ${i.reason === 'PENDING' ? 'PENDING' : 'SELLER'}`}>
-                  {t(i.reason === 'PENDING' ? 'inquiryConfirm' : 'inquiryMust')}
-                </span>
+                <span className={`chip inq-${i.reason}`}>{t(`inquiry${i.reason}`)}</span>
                 {tx(labelFor(chargeByCode.get(i.code)!, mode))}
                 {i.ruleIds.length > 0 && <span className="rule-id">{[...new Set(i.ruleIds)].join(', ')}</span>}
               </li>

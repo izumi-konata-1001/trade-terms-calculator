@@ -80,10 +80,14 @@ export const RulesSchema = z.object({
       default: z.union([z.string(), z.boolean()]).optional(),
       label: I18n,
       optionLabels: z.record(I18n).optional(),
+      /** 回答“是”表示该费用已含在卖方运费里：询价清单里只需核对 */
+      includedInFreight: z.boolean().optional(),
       labelByMode: LabelByMode,
       optionLabelsByMode: z.record(z.enum(MODES), z.record(I18n)).optional(),
     }),
   ),
+  /** 询价清单：各方需要向对方国家代理询价的流程段 */
+  farSide: z.object({ SELLER: z.array(z.string()), BUYER: z.array(z.string()) }),
   warnings: z.array(z.object({ id: z.string(), level: z.enum(['ERROR', 'WARN', 'INFO']), when: z.array(Predicate), message: I18n })),
   engineMessages: z.record(z.object({ level: z.enum(['ERROR', 'WARN', 'INFO']), message: I18n })),
 });

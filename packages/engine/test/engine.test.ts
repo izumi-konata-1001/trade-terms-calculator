@@ -105,10 +105,29 @@ describe('规则细节', () => {
     expect(at('DPU')).toBe('never');
   });
 
-  it('DAP 询价清单包含目的港费用和派送', () => {
-    const codes = inquiryList(ship('DAP')).map((i) => i.code);
-    expect(codes).toEqual(expect.arrayContaining(['vessel_discharge', 'dest_thc', 'on_carriage']));
-    expect(codes).not.toContain('import_duty');
+  it('卖方视角：DAP 询价清单包含目的港费用和派送，不含关税', () => {
+    const items = inquiryList(ship('DAP'));
+    expect(items.map((i) => i.code)).toEqual(['vessel_discharge', 'dest_thc', 'on_carriage']);
+    expect(items.every((i) => i.reason === 'MUST')).toBe(true);
+  });
+
+  it('卖方视角：CFR 运费已含目的港费用 → 核对，未回答 → 待确认', () => {
+    const yes = inquiryList(ship('CFR', { freightIncludesDestTerminal: true, freightIncludesTransit: false }));
+    expect(yes).toEqual([
+      { code: 'vessel_discharge', reason: 'CHECK', ruleIds: ['C05'] },
+      { code: 'dest_thc', reason: 'CHECK', ruleIds: ['C05'] },
+    ]);
+    expect(inquiryList(ship('CFR')).filter((i) => i.reason === 'PENDING').map((i) => i.code)).toEqual([
+      'transit_clearance', 'vessel_discharge', 'dest_thc',
+    ]);
+  });
+
+  it('买方视角：EXW 要向起运地代理询价，FOB 只剩订舱文件费，DDP 无需询价', () => {
+    expect(inquiryList(ship('EXW'), 'BUYER').map((i) => i.code)).toEqual([
+      'origin_loading', 'pre_carriage', 'export_clearance', 'origin_thc', 'origin_docs', 'vessel_loading',
+    ]);
+    expect(inquiryList(ship('FOB'), 'BUYER').map((i) => i.code)).toEqual(['origin_docs']);
+    expect(inquiryList(ship('DDP'), 'BUYER')).toEqual([]);
   });
 
   it('保费反算：C = 10000，费率 0.3%', () => {

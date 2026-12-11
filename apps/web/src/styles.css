@@ -175,3 +175,16 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
 .band-split.faded { opacity: 0.45; }
 .band-label .follows { font-size: 10px; }
 .flow { gap: 10px; }
+
+/* 我代表哪一方 */
+.side-picker { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.side-label { font-size: 13px; margin-bottom: 4px; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #d1d5db; border-radius: 8px; overflow: hidden; }
+.segmented button { border: 0; border-radius: 0; padding: 8px; background: #fff; }
+.segmented button + button { border-left: 1px solid #d1d5db; }
+.segmented button.on.SELLER { background: var(--seller); color: #fff; }
+.segmented button.on.BUYER { background: var(--buyer); color: #fff; }
+.total.ours { outline: 2px solid currentColor; outline-offset: -2px; }
+.chip.inq-MUST { background: var(--ink); color: #fff; }
+.chip.inq-CHECK { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
+.chip.inq-PENDING { background: var(--pending-bg); color: var(--pending); border: 1px dashed var(--pending); }
