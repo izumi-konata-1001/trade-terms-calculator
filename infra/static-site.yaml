@@ -1,14 +1,16 @@
 AWSTemplateFormatVersion: '2010-09-09'
+# 贸易术语费用计算器 · 静态网站托管：私有 S3 桶 + CloudFront（OAC）
+# 注意：CloudFormation 控制台不支持中文，凡是会显示在控制台的文字（Description、
+# Label、ConstraintDescription 等）都用英文，中文说明只写在注释里。
 Description: >-
-  贸易术语费用计算器 · 静态网站托管：私有 S3 桶 + CloudFront（OAC）。
   Trade Terms Cost Calculator static hosting (private S3 + CloudFront with Origin Access Control).
 
 Metadata:
   AWS::CloudFormation::Interface:
     ParameterGroups:
-      - Label: { default: 基本设置 / Basics }
+      - Label: { default: Basics }
         Parameters: [ProjectName, PriceClass]
-      - Label: { default: 自定义域名（可选） / Custom domain (optional) }
+      - Label: { default: Custom domain (optional) }
         Parameters: [DomainName, CertificateArn, HostedZoneId]
 
 Parameters:
@@ -16,42 +18,43 @@ Parameters:
     Type: String
     Default: trade-terms-calculator
     AllowedPattern: '^[a-z0-9][a-z0-9-]{1,40}$'
-    Description: 用于资源命名和标签 / Used in resource names and tags.
+    Description: Used in resource names and tags.
 
   PriceClass:
     Type: String
     Default: PriceClass_200
     AllowedValues: [PriceClass_100, PriceClass_200, PriceClass_All]
+    # PriceClass_200 包含亚洲（含中国香港、日本）和大洋洲，PriceClass_100 只有北美和欧洲
     Description: >-
-      CloudFront 边缘节点范围。PriceClass_200 包含亚洲（含中国香港、日本）和大洋洲，
-      PriceClass_100 只有北美和欧洲。
+      CloudFront edge locations. PriceClass_200 includes Asia and Oceania;
+      PriceClass_100 covers only North America and Europe.
 
   DomainName:
     Type: String
     Default: ''
-    Description: 自定义域名，例如 calc.example.com。留空则只用 CloudFront 默认域名。
+    Description: Custom domain, e.g. calc.example.com. Leave empty to use the default CloudFront domain.
 
   CertificateArn:
     Type: String
     Default: ''
     AllowedPattern: '^(|arn:aws[a-zA-Z-]*:acm:us-east-1:\d{12}:certificate/.+)$'
-    ConstraintDescription: 必须是 us-east-1 区域的 ACM 证书 ARN，或留空。
+    ConstraintDescription: Must be an ACM certificate ARN in us-east-1, or empty.
     Description: >-
-      ACM 证书 ARN，必须在 us-east-1 区域签发并覆盖 DomainName。只在填写 DomainName 时需要。
+      ACM certificate ARN issued in us-east-1 that covers DomainName. Required only when DomainName is set.
 
   HostedZoneId:
     Type: String
     Default: ''
     Description: >-
-      Route 53 托管区 ID。填写后自动为 DomainName 创建 A/AAAA 别名记录；
-      域名不在 Route 53 时留空，自己到 DNS 服务商添加 CNAME。
+      Route 53 hosted zone ID. When set, A/AAAA alias records are created for DomainName.
+      Leave empty if your DNS is elsewhere and add a CNAME there.
 
 Rules:
   CertificateRequiredForDomain:
     RuleCondition: !Not [!Equals [!Ref DomainName, '']]
     Assertions:
       - Assert: !Not [!Equals [!Ref CertificateArn, '']]
-        AssertDescription: 填写了 DomainName 时必须同时提供 us-east-1 的 CertificateArn。
+        AssertDescription: CertificateArn (us-east-1) is required when DomainName is set.
 
 Conditions:
   HasDomain: !Not [!Equals [!Ref DomainName, '']]
@@ -124,7 +127,7 @@ Resources:
     Properties:
       OriginAccessControlConfig:
         Name: !Sub '${ProjectName}-oac-${AWS::StackName}'
-        Description: CloudFront 访问私有 S3 桶的签名凭证
+        Description: Lets CloudFront sign requests to the private S3 bucket
         OriginAccessControlOriginType: s3
         SigningBehavior: always
         SigningProtocol: sigv4
@@ -205,16 +208,16 @@ Resources:
 
 Outputs:
   BucketName:
-    Description: 存放网站文件的 S3 桶
+    Description: S3 bucket that holds the site files
     Value: !Ref SiteBucket
   DistributionId:
-    Description: CloudFront 分配 ID（发布后用于清除缓存）
+    Description: CloudFront distribution ID (used to invalidate the cache after a release)
     Value: !Ref Distribution
   DistributionDomainName:
-    Description: CloudFront 默认域名
+    Description: Default CloudFront domain name
     Value: !GetAtt Distribution.DomainName
   SiteUrl:
-    Description: 网站地址
+    Description: Site URL
     Value: !If
       - HasDomain
       - !Sub 'https://${DomainName}'
