@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# 创建或更新 CloudFormation 栈（S3 + CloudFront）。
-# 用法：
-#   scripts/deploy-infra.sh                       # 只用 CloudFront 默认域名
+# Create or update the CloudFormation stack (S3 + CloudFront).
+# Usage:
+#   scripts/deploy-infra.sh                       # CloudFront default domain only
 #   DOMAIN_NAME=calc.example.com \
 #   CERTIFICATE_ARN=arn:aws:acm:us-east-1:...:certificate/... \
-#   HOSTED_ZONE_ID=Z123... scripts/deploy-infra.sh # 绑定自定义域名
-# 环境变量：STACK_NAME（默认 trade-terms-calculator）、AWS_REGION / AWS_PROFILE（AWS CLI 自带）、
-#           PRICE_CLASS、DOMAIN_NAME、CERTIFICATE_ARN、HOSTED_ZONE_ID
+#   HOSTED_ZONE_ID=Z123... scripts/deploy-infra.sh # with a custom domain
+# Environment variables: STACK_NAME (default trade-terms-calculator), AWS_REGION / AWS_PROFILE (standard AWS CLI),
+#           PRICE_CLASS, DOMAIN_NAME、CERTIFICATE_ARN、HOSTED_ZONE_ID
 set -euo pipefail
 
 STACK_NAME="${STACK_NAME:-trade-terms-calculator}"

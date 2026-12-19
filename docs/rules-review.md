@@ -1,27 +1,27 @@
-# 规则表 2020.1：与草稿的差异和待核对项
+# Rule table 2020.1: changes from the drafts and open questions
 
-规则文件：`packages/rules/src/incoterms-2020.json`。以 Excel 草稿《Incoterms 2020 费用与风险划分》为主，技术文档的 14 项矩阵为辅。上线前仍须对照 ICC 第 723 号出版物逐条核对。
+Rule file: `packages/rules/src/incoterms-2020.json`. The Excel draft "Incoterms 2020 cost and risk allocation" is the main source, with the 14-row matrix in the tech doc as a secondary source. Every rule must still be checked against ICC Publication No. 723 before going live.
 
-## 做了改动的地方
+## Changes made
 
-| # | 位置 | 草稿 | 规则表 2020.1 | 原因 |
+| # | Where | Draft | Rule table 2020.1 | Why |
 |---|---|---|---|---|
-| 1 | C04 过境费、C05 目的港卸船/THC | Excel：默认归买方 | 未回答时归“待确认” | 技术文档的原则是“信息不足不猜”，测试基准“CFR 未回答 → 待确认 280”也按此计算 |
-| 2 | 进口关税、增值税 | 一行 | 拆成“进口关税”和“进口增值税及其他税”两行 | C08（DDP 不含 VAT）只把增值税改归买方，一行无法表达 |
-| 3 | DAP / DDP 且目的地为港口时的卸船和 THC | C06：从备妥待卸起归买方 | 先看运输合同（同 C05），已含 → 卖方，未含 → 买方，未回答 → 待确认 | 班轮运费通常已含卸船，直接归买方容易重复计费 |
-| 4 | FCA 起运港 THC | Excel 标“买*”（C01） | 固定为买方 | 按 C01 的结论，无论交货地在哪里，THC 都归买方，不需要条件 |
-| 5 | 风险：FCA / CPT / CIP 起运港码头 | Excel 标“买*”（R01） | 固定为买方 | R01 只改变“交货前的内陆段”，码头段在两种情况下都是买方风险 |
-| 6 | 风险：D 组目的地为港口 | R03 | DAP/DDP：码头段起归买方；DPU：卸到码头后归买方 | 按 R03 文字落实到每个阶段 |
+| 1 | C04 transit charges, C05 destination discharge/THC | Excel: buyer by default | "Pending" when not answered | The tech doc's principle is "don't guess when information is missing", and its benchmark "CFR not answered -> pending 280" is calculated that way |
+| 2 | Import duty and VAT | One row | Split into "Import duty" and "Import VAT and other taxes" | C08 (DDP excluding VAT) moves only VAT to the buyer, which one row cannot express |
+| 3 | Discharge and THC under DAP / DDP with a port destination | C06: buyer from when goods are ready for unloading | Check the carriage contract first (as C05): included -> seller, not included -> buyer, not answered -> pending | Liner freight usually includes discharge, so assigning it straight to the buyer risks double billing |
+| 4 | FCA origin THC | Excel marks "buyer*" (C01) | Always buyer | Following C01, THC is the buyer's wherever delivery takes place, so no condition is needed |
+| 5 | Risk: FCA / CPT / CIP at the origin terminal | Excel marks "buyer*" (R01) | Always buyer | R01 only changes the inland leg before delivery; the terminal leg is the buyer's risk in both cases |
+| 6 | Risk: D terms with a port destination | R03 | DAP/DDP: buyer from the terminal leg; DPU: buyer once unloaded at the terminal | Applies the wording of R03 to each stage |
 
-## 草稿之间的不一致（已按 Excel 处理）
+## Inconsistencies between the drafts (resolved in favour of Excel)
 
-- 技术文档：CPT/CIP 目的港卸船与码头费为“条件（运费是否含目的港费用）”；Excel 为“卖*”，以目的地类型（C06）为先。规则表按 Excel：目的地在内陆归卖方，在港口时再按 C05 判断。
-- 技术文档：DAP/DPU/DDP 目的港费用、目的地内陆运输为固定“卖”；Excel 为“卖*”，目的地在港口时改变。规则表按 Excel。
-- 技术文档没有“订舱、文件、提单费”和“滞港、滞箱、仓储费”两行，Excel 有。规则表按 Excel。
+- Tech doc: CPT/CIP destination discharge and terminal charges are a condition ("does freight include destination charges"); Excel marks them "seller*" and checks the destination type (C06) first. The rule table follows Excel: seller for an inland destination, then C05 for a port destination.
+- Tech doc: DAP/DPU/DDP destination terminal charges and on-carriage are always "seller"; Excel marks them "seller*", changing when the destination is a port. The rule table follows Excel.
+- The tech doc has no rows for "booking, documentation and B/L fees" or "demurrage, detention and storage"; Excel does. The rule table follows Excel.
 
-## 需要 Jennie 确认
+## For Jennie to confirm
 
-1. **C02 中国 FOB 惯例**：默认“按规则（买方付）”，用户可切换为“按中国惯例（发货人付）”。FCA 在中国实际也常由发货人付起运港本地费，要不要把 C02 扩展到 FCA？
-2. **C07 目的地卸货**：未回答时直接归买方（不进“待确认”），因为技术文档的 DAP 测试基准就是这样算的。
-3. **运输方式非海运时**的阶段名称：目前统一写“起运港 / 场站”“装船（装上主运输工具）”，空运下是否要换成机场用语？
-4. **散杂货的班轮条款（G04）**：首版只提示，不参与计算。
+1. **C02 China FOB practice**: defaults to "per the rules (buyer pays)", and users can switch to "China practice (shipper pays)". Under FCA in China the shipper also often pays origin local charges. Should C02 be extended to FCA?
+2. **C07 unloading at destination**: when not answered it goes straight to the buyer (not "pending"), because the tech doc's DAP benchmark is calculated that way.
+3. **Stage names for non-sea modes**: stages were labelled "port of loading / terminal" and "loading on board (onto the main means of transport)". Should air use airport wording?
+4. **Liner terms for breakbulk (G04)**: the first version only shows a note and does not affect the calculation.

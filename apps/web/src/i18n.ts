@@ -94,6 +94,10 @@ const dict = {
   generatedAt: { zh: '生成时间', en: 'Generated' },
   cannotCalc: { zh: '请先处理上面的错误。', en: 'Please fix the errors above.' },
   langSwitch: { zh: 'English', en: '中文' },
+  colon: { zh: '：', en: ': ' },
+  listSep: { zh: '、', en: ', ' },
+  questionSep: { zh: '；', en: '; ' },
+  toConfirm: { zh: '（待确认：{questions}）', en: ' (to confirm: {questions})' },
 } satisfies Record<string, I18nText>;
 
 export type Key = keyof typeof dict;
@@ -113,7 +117,7 @@ export const enumLabels: Record<string, I18nText> = {
   ICC_C: { zh: '协会货物条款 (C)', en: 'Institute Cargo Clauses (C)' },
 };
 
-export const LangContext = createContext<Lang>('zh');
+export const LangContext = createContext<Lang>('en');
 
 export function useT() {
   const lang = useContext(LangContext);

@@ -22,23 +22,22 @@ import { CURRENCIES, clearAmounts, demoState, loadState, saveState, toChargeLine
 const chargeByCode = new Map(rules.charges.map((c) => [c.code, c]));
 const termByCode = new Map(rules.terms.map((t) => [t.code, t]));
 
+/** Each language has its own page: index.html (English) and zh.html (Chinese). */
+const pageLang: Lang = document.documentElement.lang.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+const otherLangHref = pageLang === 'zh' ? './' : './zh.html';
+
 export default function App() {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('ttc-lang') as Lang) || 'zh');
   const [state, setState] = useState<AppState>(loadState);
   useEffect(() => saveState(state), [state]);
-  useEffect(() => {
-    localStorage.setItem('ttc-lang', lang);
-    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  }, [lang]);
 
   return (
-    <LangContext.Provider value={lang}>
-      <Page state={state} setState={setState} toggleLang={() => setLang(lang === 'zh' ? 'en' : 'zh')} />
+    <LangContext.Provider value={pageLang}>
+      <Page state={state} setState={setState} />
     </LangContext.Provider>
   );
 }
 
-function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: AppState) => void; toggleLang: () => void }) {
+function Page({ state, setState }: { state: AppState; setState: (s: AppState) => void }) {
   const { t, tx, lang } = useT();
   const { shipment } = state;
   const lines = useMemo(() => toChargeLines(state.lines), [state.lines]);
@@ -58,7 +57,9 @@ function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: 
           <p className="sub">{t('appSubtitle')}</p>
         </div>
         <div className="top-actions no-print">
-          <button onClick={toggleLang}>{t('langSwitch')}</button>
+          <a className="button" href={otherLangHref} hrefLang={lang === 'zh' ? 'en' : 'zh-CN'}>
+            {t('langSwitch')}
+          </a>
           <button onClick={() => setState(demoState())}>{t('loadDemo')}</button>
           <button onClick={() => setState(clearAmounts(state))}>{t('clearAmounts')}</button>
           <button className="primary" onClick={() => window.print()}>
@@ -129,7 +130,7 @@ function Page({ state, setState, toggleLang }: { state: AppState; setState: (s: 
   );
 }
 
-/* ---------- 输入 ---------- */
+/* ---------- Inputs ---------- */
 
 function SidePicker({ side, setSide }: { side: AppState['side']; setSide: (s: AppState['side']) => void }) {
   const { t } = useT();
@@ -292,7 +293,7 @@ function ShipmentForm({
   );
 }
 
-/* ---------- 保险 ---------- */
+/* ---------- Insurance ---------- */
 
 function InsuranceText({ termCode, risk }: { termCode: string; risk: ReturnType<typeof riskProfile> }) {
   const { t, tx } = useT();
@@ -302,7 +303,7 @@ function InsuranceText({ termCode, risk }: { termCode: string; risk: ReturnType<
   return <>{t('insuranceNone', { who: t(main?.bearer ?? 'BUYER') })}</>;
 }
 
-/* ---------- 提示 ---------- */
+/* ---------- Messages ---------- */
 
 function messageText(id: string, params: Record<string, string> | undefined, tx: ReturnType<typeof useT>['tx']) {
   const w = rules.warnings.find((x) => x.id === id);
@@ -331,9 +332,9 @@ function Messages({ result }: { result: Result }) {
   );
 }
 
-/* ---------- 图示 ---------- */
+/* ---------- Diagram ---------- */
 
-/** 一段里如果有多个承担方，按出现顺序分成几块显示 */
+/** If a leg has more than one bearer, split it into blocks in order of appearance */
 function Band({ payers, thin, faded }: { payers: Payer[]; thin?: boolean; faded?: boolean }) {
   const { t } = useT();
   const distinct = [...new Set(payers.filter((p) => p !== 'NONE'))];
@@ -428,7 +429,7 @@ function Diagram({ shipment, alloc }: { shipment: Shipment; alloc: Allocated[] }
   );
 }
 
-/* ---------- 费用 ---------- */
+/* ---------- Charges ---------- */
 
 function PayerChip({ payer }: { payer: Payer }) {
   const { t } = useT();
@@ -560,7 +561,7 @@ function CostTable({
 
       {missing.length > 0 && (
         <p className="callout no-print">
-          {t('missingSide', { side: t(state.side) })}{lang === 'zh' ? '：' : ': '}{missing.map((m) => tx(labelFor(chargeByCode.get(m)!, mode))).join(lang === 'zh' ? '、' : ', ')}
+          {t('missingSide', { side: t(state.side) })}{t('colon')}{missing.map((m) => tx(labelFor(chargeByCode.get(m)!, mode))).join(t('listSep'))}
         </p>
       )}
 
@@ -602,7 +603,7 @@ function fmtMoney(v: string, cur: string) {
   return `${cur} ${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/* ---------- 询价清单 ---------- */
+/* ---------- Inquiry list ---------- */
 
 const questionByRuleId = new Map(rules.questions.map((q) => [q.ruleId, q]));
 
@@ -627,7 +628,7 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** 询价清单：按收件人分成三组，每组单独复制，开头语各不相同 */
+/** Inquiry list: three groups by recipient, each copied on its own with its own opening line */
 function Inquiry({ shipment, side }: { shipment: Shipment; side: AppState['side'] }) {
   const { t, tx, lang } = useT();
   const items = inquiryList(shipment, side);
@@ -648,7 +649,7 @@ function Inquiry({ shipment, side }: { shipment: Shipment; side: AppState['side'
       let line = `${n + 1}. ${label(i.code)}`;
       if (reason === 'PENDING') {
         const qs = [...new Set(i.ruleIds)].map((id) => questionByRuleId.get(id)).filter(Boolean);
-        if (qs.length) line += `${lang === 'zh' ? '（待确认：' : ' (to confirm: '}${qs.map((q) => tx(labelFor(q!, mode))).join(lang === 'zh' ? '；' : '; ')}${lang === 'zh' ? '）' : ')'}`;
+        if (qs.length) line += t('toConfirm', { questions: qs.map((q) => tx(labelFor(q!, mode))).join(t('questionSep')) });
       }
       return line;
     });
@@ -685,7 +686,7 @@ function Inquiry({ shipment, side }: { shipment: Shipment; side: AppState['side'
   );
 }
 
-/* ---------- 对比 ---------- */
+/* ---------- Comparison ---------- */
 
 function Compare({ state }: { state: AppState }) {
   const { t } = useT();

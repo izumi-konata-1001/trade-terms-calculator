@@ -21,8 +21,8 @@ h1 { font-size: 22px; margin: 0; }
 h2 { font-size: 16px; margin: 0 0 12px; }
 h3 { font-size: 14px; margin: 16px 0 8px; }
 button, input, select { font: inherit; }
-button { padding: 6px 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
-button:hover { border-color: #9ca3af; }
+button, a.button { padding: 6px 12px; color: inherit; text-decoration: none; display: inline-block; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+button:hover, a.button:hover { border-color: #9ca3af; }
 button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
 input, select { padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; width: 100%; }
 select.unanswered { border-style: dashed; color: var(--muted); }
@@ -135,7 +135,7 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
   .app { padding: 12px; }
 }
 
-/* ---------- 打印 / 导出 PDF ---------- */
+/* ---------- Print / export PDF ---------- */
 @page { size: A4; margin: 12mm; }
 @media print {
   :root { background: #fff; font-size: 11px; }
@@ -163,7 +163,7 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
   .msg { padding: 4px 8px; }
 }
 
-/* 风险转移线（段的左边）和卖方费用终点线（段的右边） */
+/* Risk transfer line (left edge of a leg) and seller cost end line (right edge) */
 .stage { position: relative; }
 .stage.risk-start::before, .stage.cost-end::after { content: ''; position: absolute; top: -4px; bottom: -4px; width: 4px; border-radius: 2px; }
 .stage.risk-start::before { left: -5px; background: #b91c1c; }
@@ -176,7 +176,7 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
 .band-label .follows { font-size: 10px; }
 .flow { gap: 10px; }
 
-/* 我代表哪一方 */
+/* Which side I act for */
 .side-picker { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .side-label { font-size: 13px; margin-bottom: 4px; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #d1d5db; border-radius: 8px; overflow: hidden; }

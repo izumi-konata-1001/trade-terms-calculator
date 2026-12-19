@@ -1,60 +1,69 @@
-# 部署到 AWS（S3 + CloudFront）
+# Deploying to AWS (S3 + CloudFront)
 
-分两部分：
+There are two parts:
 
-| 部分 | 工具 | 什么时候运行 |
+| Part | Tool | When to run |
 | --- | --- | --- |
-| 基础设施：S3 桶、CloudFront、OAC、桶策略、（可选）域名 | CloudFormation：`infra/static-site.yaml` | 第一次部署，或改了模板时 |
-| 网站文件：打包、上传、清缓存 | AWS CLI：`scripts/deploy-site.sh` | 每次发布新版本 |
+| Infrastructure: S3 bucket, CloudFront, OAC, bucket policy, (optional) domain | CloudFormation: `infra/static-site.yaml` | First deployment, or after changing the template |
+| Site files: build, upload, invalidate cache | AWS CLI: `scripts/deploy-site.sh` | Every release |
 
-## 架构
+## Architecture
 
 ```
-浏览器 ──HTTPS──▶ CloudFront（缓存、压缩、安全响应头）
-                     │  OAC 签名请求（SigV4）
+Browser ──HTTPS──▶ CloudFront (caching, compression, security headers)
+                     │  OAC-signed requests (SigV4)
                      ▼
-                  S3 私有桶（阻止所有公开访问，只有这个 CloudFront 分配能读）
+                  Private S3 bucket (all public access blocked; only this distribution can read it)
 ```
 
-模板创建的资源：
+Resources created by the template:
 
-- **SiteBucket**：私有 S3 桶。阻止公开访问、默认加密、开启版本控制（旧版本 30 天后自动删除，误删可以恢复）。删除栈时保留桶，避免误删网站文件。
-- **SiteBucketPolicy**：只允许本栈的 CloudFront 分配读取对象，并拒绝非 HTTPS 请求。
-- **OriginAccessControl**：CloudFront 访问私有桶用的 OAC（取代旧的 OAI）。
-- **Distribution**：CloudFront 分配。HTTP 自动跳转 HTTPS、HTTP/2 和 HTTP/3、gzip/brotli 压缩，使用 AWS 托管的 `CachingOptimized` 缓存策略和 `SecurityHeadersPolicy` 安全响应头。403/404 回到 `index.html`。
-- **DnsRecordA / DnsRecordAAAA**（可选）：填写域名和 Route 53 托管区时创建。
+- **SiteBucket**: private S3 bucket. Public access blocked, default encryption, versioning on (old versions are deleted after 30 days, so accidental deletes can be recovered). The bucket is retained when the stack is deleted, so site files are never lost by accident.
+- **SiteBucketPolicy**: only this stack's CloudFront distribution can read objects, and non-HTTPS requests are denied.
+- **OriginAccessControl**: the OAC CloudFront uses to reach the private bucket (replaces the older OAI).
+- **Distribution**: the CloudFront distribution. HTTP redirects to HTTPS, HTTP/2 and HTTP/3, gzip/brotli compression, the AWS managed `CachingOptimized` cache policy and `SecurityHeadersPolicy` response headers. 403/404 fall back to `index.html`.
+- **DnsRecordA / DnsRecordAAAA** (optional): created when a domain name and Route 53 hosted zone are given.
 
-## 准备
+## Site pages
 
-1. 安装并配置 [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)：`aws configure`（或 `aws configure sso`）。
-2. 该账号需要 CloudFormation、S3、CloudFront 权限（用自定义域名还需要 Route 53）。
-3. 安装 Node.js 20 以上。
+| Language | File | URL |
+| --- | --- | --- |
+| English (default) | `index.html` | `https://<site>/` |
+| Chinese | `zh.html` | `https://<site>/zh.html` |
 
-## 第一次部署
+Both pages share the same hashed files under `assets/`.
+
+## Prerequisites
+
+1. Install and configure [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html): `aws configure` (or `aws configure sso`).
+2. The account needs CloudFormation, S3 and CloudFront permissions (plus Route 53 for a custom domain).
+3. Install Node.js 20 or later.
+
+## First deployment
 
 ```bash
-# 1. 创建基础设施（CloudFront 第一次创建大约需要 5～10 分钟）
-export AWS_REGION=ap-southeast-2   # 桶所在区域，可换成离用户近的区域
+# 1. Create the infrastructure (the first CloudFront deployment takes about 5-10 minutes)
+export AWS_REGION=us-east-1   # bucket region; pick one close to your users if you like
 scripts/deploy-infra.sh
 
-# 2. 打包并上传网站
+# 2. Build and upload the site
 scripts/deploy-site.sh
 ```
 
-脚本最后会打印网站地址，形如 `https://dxxxxxxxxxxxx.cloudfront.net`。
+The script prints the site URLs at the end, such as `https://dxxxxxxxxxxxx.cloudfront.net` and `https://dxxxxxxxxxxxx.cloudfront.net/zh.html`.
 
-## 日常发布
+## Regular releases
 
 ```bash
 scripts/deploy-site.sh
 ```
 
-脚本会依次：安装依赖 → 跑测试 → 打包 → 上传 `assets/`（带哈希文件名，缓存一年）→ 上传 `index.html`（`no-cache`，每次都向 CloudFront 确认）→ 删除桶里的旧文件 → 清除 CloudFront 缓存。
+The script will: install dependencies, run the tests, build, upload `assets/` (hashed file names, cached for a year), upload `index.html` and `zh.html` (`no-cache`, revalidated with CloudFront every time), delete old files from the bucket, and invalidate the CloudFront cache.
 
-## 绑定自定义域名（可选）
+## Custom domain (optional)
 
-1. 在 **us-east-1** 区域的 ACM 申请证书（CloudFront 只认这个区域的证书），完成 DNS 验证。
-2. 重新运行基础设施脚本：
+1. Request a certificate in ACM in **us-east-1** (CloudFront only accepts certificates from that region) and complete DNS validation.
+2. Run the infrastructure script again:
 
 ```bash
 DOMAIN_NAME=calc.example.com \
@@ -63,31 +72,31 @@ HOSTED_ZONE_ID=Z0123456789ABC \
 scripts/deploy-infra.sh
 ```
 
-域名不在 Route 53 的话，`HOSTED_ZONE_ID` 留空，到自己的 DNS 服务商把域名 CNAME 到输出里的 `DistributionDomainName`。
+If the domain is not in Route 53, leave `HOSTED_ZONE_ID` empty and add a CNAME at your DNS provider pointing to the `DistributionDomainName` output.
 
-## 常用参数
+## Common settings
 
-| 环境变量 | 默认值 | 说明 |
+| Environment variable | Default | Description |
 | --- | --- | --- |
-| `STACK_NAME` | `trade-terms-calculator` | CloudFormation 栈名，两个脚本要一致 |
-| `PRICE_CLASS` | `PriceClass_200` | 边缘节点范围；`PriceClass_100` 更便宜但不含亚洲 |
-| `SKIP_BUILD` | 空 | 设为 `1` 时直接上传现有 `apps/web/dist` |
+| `STACK_NAME` | `trade-terms-calculator` | CloudFormation stack name; must match in both scripts |
+| `PRICE_CLASS` | `PriceClass_200` | Edge location coverage; `PriceClass_100` is cheaper but excludes Asia |
+| `SKIP_BUILD` | empty | Set to `1` to upload the existing `apps/web/dist` |
 
-## 校验模板
+## Validating the template
 
 ```bash
 pip install cfn-lint
 cfn-lint infra/static-site.yaml
 ```
 
-## 费用估算
+## Cost estimate
 
-作品集级别的访问量下，S3 存储几乎为零，CloudFront 每月有 1 TB 流量和 1000 万次请求的永久免费额度，通常每月花费在 1 美元以内（自定义域名的 Route 53 托管区每月 0.5 美元）。
+At portfolio-level traffic, S3 storage is close to zero and CloudFront has an always-free tier of 1 TB of transfer and 10 million requests a month, so the bill is usually under USD 1 a month (a Route 53 hosted zone for a custom domain adds USD 0.50 a month).
 
-## 删除
+## Tearing down
 
 ```bash
 aws cloudformation delete-stack --stack-name trade-terms-calculator
 ```
 
-S3 桶设置了保留，删除栈后需要先清空再手动删除桶。
+The S3 bucket is retained, so after deleting the stack you need to empty and delete the bucket by hand.

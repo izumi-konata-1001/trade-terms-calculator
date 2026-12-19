@@ -7,24 +7,24 @@ export type CargoType = 'CONTAINER' | 'LCL' | 'BREAKBULK' | 'OTHER';
 export type Answer = string | boolean | undefined;
 
 export interface Shipment {
-  /** 11 个术语之一，也接受旧术语 DDU、DAT */
+  /** One of the 11 terms; legacy DDU and DAT are also accepted */
   term: string;
   namedPlace: string;
   mode: Mode;
   cargoType: CargoType;
-  /** 条件问题的回答，键为规则表 questions[].field；缺省表示未回答 */
+  /** Answers to condition questions, keyed by questions[].field in the rule table; missing means not answered */
   answers?: Record<string, Answer>;
   settlementCurrency: string;
-  /** 1 单位外币 = 多少结算币种，十进制字符串 */
+  /** 1 unit of foreign currency = how much settlement currency, as a decimal string */
   fxRates?: Record<string, string>;
 }
 
 export interface ChargeLine {
   code: string;
-  /** 十进制字符串，如 '2000.00'；空串视为 0 */
+  /** Decimal string such as '2000.00'; an empty string counts as 0 */
   amount: string;
   currency: string;
-  /** 合同另有约定，或为“无义务 / 按责任”的费用指定付费方 */
+  /** Agreed otherwise in the contract, or the payer chosen for a "no obligation / party at fault" charge */
   payerOverride?: 'SELLER' | 'BUYER';
 }
 
@@ -68,7 +68,7 @@ export interface Result {
 
 const TERMS = new Set(['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP']);
 
-/** 把旧术语映射到 2020 版。返回 null 表示无法识别。 */
+/** Map a legacy term to its 2020 equivalent. Returns null if the term is unknown. */
 export function resolveTerm(input: string, r: Rules = defaultRules): { term: TermCode; aliasFrom?: string } | null {
   const code = input.trim().toUpperCase();
   if (TERMS.has(code)) return { term: code as TermCode };
@@ -76,7 +76,7 @@ export function resolveTerm(input: string, r: Rules = defaultRules): { term: Ter
   return to ? { term: to, aliasFrom: code } : null;
 }
 
-/** 合并用户回答和问题的默认值 */
+/** Merge the user's answers with each question's default */
 export function effectiveAnswers(s: Shipment, r: Rules = defaultRules): Record<string, Answer> {
   const out: Record<string, Answer> = {};
   for (const q of r.questions) if (q.default !== undefined) out[q.field] = q.default;
@@ -92,7 +92,7 @@ function evaluate(a: Allocation, answers: Record<string, Answer>, ruleIds: strin
   return evaluate(next, answers, ruleIds);
 }
 
-/** 按规则表确定每一项费用由谁承担（与金额无关，用于图示和询价清单） */
+/** Work out who pays each charge from the rule table (independent of amounts; used by the diagram and inquiry list) */
 export function allocate(s: Shipment, r: Rules = defaultRules): Allocated[] {
   const resolved = resolveTerm(s.term, r);
   if (!resolved) return [];
@@ -117,7 +117,7 @@ export interface RiskStage {
   ruleIds: string[];
 }
 
-/** 每个运输阶段由谁承担货损风险；transferIndex 为第一个由买方承担的阶段 */
+/** Who bears the risk of loss in each transport stage; transferIndex is the first stage borne by the buyer */
 export function riskProfile(s: Shipment, r: Rules = defaultRules): { stages: RiskStage[]; transferIndex: number } {
   const resolved = resolveTerm(s.term, r);
   if (!resolved) return { stages: [], transferIndex: -1 };
@@ -139,7 +139,7 @@ function matches(when: Rules['warnings'][number]['when'], ctx: Record<string, An
   });
 }
 
-/** 计算一票货：校验 → 换汇 → 逐项确定付费方 → 合计 → 提示 */
+/** Calculate one shipment: validate, convert currency, assign payer per charge, total, then messages */
 export function calculate(s: Shipment, lines: ChargeLine[], r: Rules = defaultRules): Result {
   const warnings: Warning[] = [];
   const resolved = resolveTerm(s.term, r);
@@ -150,13 +150,13 @@ export function calculate(s: Shipment, lines: ChargeLine[], r: Rules = defaultRu
   }
   if (resolved.aliasFrom) warnings.push({ id: 'ALIAS', level: 'INFO', params: { from: resolved.aliasFrom, to: resolved.term } });
 
-  // 1. 校验
+  // 1. Validate
   if (!s.namedPlace.trim()) warnings.push({ id: 'NO_NAMED_PLACE', level: 'ERROR' });
   const answers = effectiveAnswers(s, r);
   const ctx: Record<string, Answer> = { ...answers, term: resolved.term, mode: s.mode, cargoType: s.cargoType };
   for (const w of r.warnings) if (matches(w.when, ctx)) warnings.push({ id: w.id, level: w.level });
 
-  // 2. 换汇：缺汇率时报错，不默认为 1
+  // 2. Convert currency: a missing rate is an error, never defaulted to 1
   const rate = (cur: string): Decimal | null => {
     if (cur === s.settlementCurrency) return new Decimal(1);
     const v = s.fxRates?.[cur];
@@ -172,7 +172,7 @@ export function calculate(s: Shipment, lines: ChargeLine[], r: Rules = defaultRu
 
   if (warnings.some((w) => w.level === 'ERROR')) return base;
 
-  // 3. 付费方：合同另有约定 → 规则表明确规定 → 条件判断 → 待确认
+  // 3. Payer: contract override, then fixed rule, then condition, then pending
   const alloc = new Map(allocate(s, r).map((a) => [a.code, a]));
   const flags = { insurance: false, fault: false, unanswered: false };
   const out: ResultLine[] = lines.map((l) => {
@@ -198,7 +198,7 @@ export function calculate(s: Shipment, lines: ChargeLine[], r: Rules = defaultRu
   if (flags.fault) warnings.push({ id: 'FAULT_UNASSIGNED', level: 'WARN' });
   if (flags.unanswered) warnings.push({ id: 'PENDING_CONDITION', level: 'WARN' });
 
-  // 4. 合计，并核对三项之和等于总额
+  // 4. Totals, checking that the three parts add up to the grand total
   const sum = (ps: Payer[]) => out.filter((x) => ps.includes(x.payer)).reduce((acc, x) => acc.plus(x.settledAmount), new Decimal(0));
   const seller = sum(['SELLER']);
   const buyer = sum(['BUYER']);
@@ -214,7 +214,7 @@ export function calculate(s: Shipment, lines: ChargeLine[], r: Rules = defaultRu
   };
 }
 
-/** 解析金额；空串返回 null，非法数字也返回 null */
+/** Parse an amount; returns null for an empty string or an invalid number */
 export function parseAmount(s: string): Decimal | null {
   const t = s.replace(/,/g, '').trim();
   if (!t) return null;
@@ -230,14 +230,15 @@ export type Side = 'SELLER' | 'BUYER';
 
 export interface InquiryItem {
   code: string;
-  /** MUST = 须向对方国家代理询价；CHECK = 已含在运费里，向承运人核对即可；PENDING = 条件未回答 */
+  /** MUST = get a quote from the agent in the other country; CHECK = included in freight, just confirm with the carrier; PENDING = condition not answered */
   reason: 'MUST' | 'CHECK' | 'PENDING';
   ruleIds: string[];
 }
 
 /**
- * 询价清单。side 为用户代表的一方：
- * 卖方要向目的国代理询价，买方要向起运国代理询价，只列由己方承担的费用；条件未回答的项双方都列出。
+ * Inquiry list. side is the party the user acts for:
+ * the seller asks the destination agent, the buyer asks the origin agent, listing only charges on their own account;
+ * charges with unanswered conditions are listed for both sides.
  */
 export function inquiryList(s: Shipment, side: Side = 'SELLER', r: Rules = defaultRules): InquiryItem[] {
   const far = new Set(r.farSide[side]);
@@ -252,7 +253,7 @@ export function inquiryList(s: Shipment, side: Side = 'SELLER', r: Rules = defau
   return items;
 }
 
-/** 由 side 承担但还没填金额的费用，用来提醒报价漏项（不含包装） */
+/** Charges paid by side that have no amount yet, used to flag missing quote items (packaging excluded) */
 export function missingCharges(s: Shipment, lines: ChargeLine[], side: Side = 'SELLER', r: Rules = defaultRules): string[] {
   const filled = new Set(lines.filter((l) => !(parseAmount(l.amount) ?? new Decimal(0)).isZero()).map((l) => l.code));
   return allocate(s, r)
@@ -261,8 +262,9 @@ export function missingCharges(s: Shipment, lines: ChargeLine[], side: Side = 'S
 }
 
 /**
- * 保费反算。C 为含运费、不含保费的价格，rate 为保险费率（如 0.003），coverPct 为保额比例（110）。
- * 保额 = 合同价 × 110%，合同价本身含保费：保费 = C / (1 − 1.1r) − C
+ * Back-calculate the premium. C is the price incl. freight but excl. premium, rate is the insurance rate (e.g. 0.003),
+ * coverPct is the cover percentage (110). Cover = contract price × 110%, and the contract price itself includes
+ * the premium, so premium = C / (1 − 1.1r) − C
  */
 export function insurancePremium(costAndFreight: string, rate: string, coverPct = 110): string {
   const C = parseAmount(costAndFreight) ?? new Decimal(0);
@@ -271,12 +273,12 @@ export function insurancePremium(costAndFreight: string, rate: string, coverPct 
   return C.div(new Decimal(1).minus(k)).minus(C).toFixed(2);
 }
 
-/* ---------- 图示用：每段的风险、风险转移点和卖方费用终点 ---------- */
+/* ---------- Diagram: risk per leg, risk transfer point and seller cost end point ---------- */
 
 export interface StageRisk {
   stage: string;
   bearers: Array<'SELLER' | 'BUYER'>;
-  /** 手续类阶段没有自己的风险，沿用 followsStage 的承担方 */
+  /** Formality legs have no risk of their own and use the bearer of followsStage */
   followsStage?: string;
 }
 
@@ -287,17 +289,17 @@ export function stageRisks(s: Shipment, r: Rules = defaultRules): StageRisk[] {
   return r.stages.map((st) => {
     if (!st.riskFollows) return { stage: st.id, bearers: [...new Set(bearersOf(st.id))] };
     const src = bearersOf(st.riskFollows);
-    // 货物停在该阶段末尾时的承担方
+    // Who bears the risk while the goods sit at the end of this stage
     return { stage: st.id, bearers: src.length ? [src[src.length - 1]] : [], followsStage: st.riskFollows };
   });
 }
 
 export interface Milestones {
-  /** 风险在哪一段转移：START = 这一段开始时，WITHIN = 这一段中途（at 为具体风险阶段） */
+  /** Where risk transfers: START = at the start of this leg, WITHIN = part-way through (at is the exact risk stage) */
   risk: { stage: string; position: 'START' | 'WITHIN'; at: string } | null;
-  /** 卖方费用付到哪一段：END = 这一段结束时，WITHIN = 这一段中途（lastCharge 为最后一项卖方费用） */
+  /** Where the seller stops paying: END = at the end of this leg, WITHIN = part-way through (lastCharge is the last seller charge) */
   costEnd: { stage: string; position: 'END' | 'WITHIN'; lastCharge: string } | null;
-  /** 两个点是否在同一位置 */
+  /** Whether both points are at the same place */
   samePoint: boolean;
 }
 
