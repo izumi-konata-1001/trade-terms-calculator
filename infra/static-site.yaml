@@ -1,0 +1,221 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  贸易术语费用计算器 · 静态网站托管：私有 S3 桶 + CloudFront（OAC）。
+  Trade Terms Cost Calculator static hosting (private S3 + CloudFront with Origin Access Control).
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: 基本设置 / Basics }
+        Parameters: [ProjectName, PriceClass]
+      - Label: { default: 自定义域名（可选） / Custom domain (optional) }
+        Parameters: [DomainName, CertificateArn, HostedZoneId]
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: trade-terms-calculator
+    AllowedPattern: '^[a-z0-9][a-z0-9-]{1,40}$'
+    Description: 用于资源命名和标签 / Used in resource names and tags.
+
+  PriceClass:
+    Type: String
+    Default: PriceClass_200
+    AllowedValues: [PriceClass_100, PriceClass_200, PriceClass_All]
+    Description: >-
+      CloudFront 边缘节点范围。PriceClass_200 包含亚洲（含中国香港、日本）和大洋洲，
+      PriceClass_100 只有北美和欧洲。
+
+  DomainName:
+    Type: String
+    Default: ''
+    Description: 自定义域名，例如 calc.example.com。留空则只用 CloudFront 默认域名。
+
+  CertificateArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^(|arn:aws[a-zA-Z-]*:acm:us-east-1:\d{12}:certificate/.+)$'
+    ConstraintDescription: 必须是 us-east-1 区域的 ACM 证书 ARN，或留空。
+    Description: >-
+      ACM 证书 ARN，必须在 us-east-1 区域签发并覆盖 DomainName。只在填写 DomainName 时需要。
+
+  HostedZoneId:
+    Type: String
+    Default: ''
+    Description: >-
+      Route 53 托管区 ID。填写后自动为 DomainName 创建 A/AAAA 别名记录；
+      域名不在 Route 53 时留空，自己到 DNS 服务商添加 CNAME。
+
+Rules:
+  CertificateRequiredForDomain:
+    RuleCondition: !Not [!Equals [!Ref DomainName, '']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CertificateArn, '']]
+        AssertDescription: 填写了 DomainName 时必须同时提供 us-east-1 的 CertificateArn。
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, '']]
+  CreateDnsRecords: !And
+    - !Condition HasDomain
+    - !Not [!Equals [!Ref HostedZoneId, '']]
+
+Resources:
+  # ---------- S3：私有桶，只允许 CloudFront 读取 ----------
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+      Tags:
+        - { Key: Project, Value: !Ref ProjectName }
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontReadViaOAC
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt SiteBucket.Arn
+              - !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  # ---------- CloudFront ----------
+  OriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${ProjectName}-oac-${AWS::StackName}'
+        Description: CloudFront 访问私有 S3 桶的签名凭证
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Metadata:
+      cfn-lint:
+        config:
+          # CertificateArn 默认为空，只在 HasDomain 为真时使用，由上面的 Rules 保证
+          ignore_checks: [W1030]
+    Properties:
+      DistributionConfig:
+        Comment: !Sub '${ProjectName} static site'
+        Enabled: true
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: !Ref PriceClass
+        DefaultRootObject: index.html
+        Aliases: !If [HasDomain, [!Ref DomainName], !Ref 'AWS::NoValue']
+        ViewerCertificate: !If
+          - HasDomain
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: s3-site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: s3-site
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          # AWS 托管策略 CachingOptimized：遵循对象的 Cache-Control（由部署脚本设置）
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          # AWS 托管策略 SecurityHeadersPolicy：HSTS、X-Content-Type-Options、X-Frame-Options 等
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+        # 私有桶里不存在的路径会返回 403，统一回到首页（单页应用）
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 10
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+            ErrorCachingMinTTL: 10
+      Tags:
+        - { Key: Project, Value: !Ref ProjectName }
+
+  # ---------- Route 53（可选） ----------
+  DnsRecordA:
+    Type: AWS::Route53::RecordSet
+    Condition: CreateDnsRecords
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt Distribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2 # CloudFront 固定的托管区 ID
+
+  DnsRecordAAAA:
+    Type: AWS::Route53::RecordSet
+    Condition: CreateDnsRecords
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: AAAA
+      AliasTarget:
+        DNSName: !GetAtt Distribution.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+
+Outputs:
+  BucketName:
+    Description: 存放网站文件的 S3 桶
+    Value: !Ref SiteBucket
+  DistributionId:
+    Description: CloudFront 分配 ID（发布后用于清除缓存）
+    Value: !Ref Distribution
+  DistributionDomainName:
+    Description: CloudFront 默认域名
+    Value: !GetAtt Distribution.DomainName
+  SiteUrl:
+    Description: 网站地址
+    Value: !If
+      - HasDomain
+      - !Sub 'https://${DomainName}'
+      - !Sub 'https://${Distribution.DomainName}'
