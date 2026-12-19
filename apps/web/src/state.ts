@@ -10,7 +10,7 @@ export interface LineInput {
 }
 
 export interface AppState {
-  /** 用户代表的一方，决定询价清单和漏项提醒 */
+  /** The side the user acts for; drives the inquiry list and missing-charge hints */
   side: 'SELLER' | 'BUYER';
   shipment: Shipment;
   lines: Record<string, LineInput>;
@@ -19,7 +19,7 @@ export interface AppState {
 const blankLines = (currency: string): Record<string, LineInput> =>
   Object.fromEntries(rules.charges.map((c) => [c.code, { amount: '', currency }]));
 
-/** 示例数据：技术文档的测试基准，金额为虚构 */
+/** Example data: the benchmark case from the tech doc, with made-up amounts */
 export function demoState(): AppState {
   const lines = blankLines('USD');
   const demo: Record<string, string> = {
@@ -56,7 +56,7 @@ export function toChargeLines(lines: Record<string, LineInput>): ChargeLine[] {
   return Object.entries(lines).map(([code, l]) => ({ code, amount: l.amount, currency: l.currency, payerOverride: l.payerOverride }));
 }
 
-/** 当前术语下要显示的条件问题 */
+/** Condition questions to show for the current term */
 export function visibleQuestions(s: Shipment, answers: Record<string, unknown>) {
   const term = s.term.toUpperCase();
   const resolved = (rules.aliases as Record<string, string>)[term] ?? term;
@@ -73,7 +73,7 @@ export function loadState(): AppState {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
-      // 规则表新增费用时补上空行
+      // Add blank lines for charges newly added to the rule table
       const base = blankLines(parsed.shipment.settlementCurrency);
       return { ...parsed, side: parsed.side ?? 'SELLER', lines: { ...base, ...parsed.lines } };
     }
