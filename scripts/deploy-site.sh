@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# 打包网页并发布到 CloudFormation 栈创建的 S3 桶，然后清除 CloudFront 缓存。
-# 用法：scripts/deploy-site.sh            （先打包）
-#       SKIP_BUILD=1 scripts/deploy-site.sh （直接上传现有 apps/web/dist）
+# Build the site, upload it to the S3 bucket created by the CloudFormation stack,
+# then invalidate the CloudFront cache.
+# Usage: scripts/deploy-site.sh              (build first)
+#        SKIP_BUILD=1 scripts/deploy-site.sh (upload the existing apps/web/dist)
 set -euo pipefail
 
 STACK_NAME="${STACK_NAME:-trade-terms-calculator}"
@@ -20,22 +21,27 @@ SITE_URL="$(output SiteUrl)"
 if [[ "${SKIP_BUILD:-}" != "1" ]]; then
   (cd "$ROOT_DIR" && npm ci && npm test && npm run build)
 fi
-[[ -f "$DIST_DIR/index.html" ]] || { echo "找不到 $DIST_DIR/index.html，请先打包" >&2; exit 1; }
+for page in index.html zh.html; do
+  [[ -f "$DIST_DIR/$page" ]] || { echo "Missing $DIST_DIR/$page, run the build first" >&2; exit 1; }
+done
 
-# 1. 带哈希的静态资源：长期缓存
+# 1. Hashed assets: cache for a long time
 aws s3 sync "$DIST_DIR" "s3://$BUCKET" \
-  --exclude "index.html" \
+  --exclude "*.html" \
   --cache-control "public, max-age=31536000, immutable"
 
-# 2. index.html：每次都向 CloudFront 重新确认，保证发布后马上看到新版本
-aws s3 cp "$DIST_DIR/index.html" "s3://$BUCKET/index.html" \
-  --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+# 2. HTML pages (index.html = English, zh.html = Chinese): always revalidate,
+#    so a new release shows up straight away
+for page in index.html zh.html; do
+  aws s3 cp "$DIST_DIR/$page" "s3://$BUCKET/$page" \
+    --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+done
 
-# 3. 删除桶里已经不在本次打包结果中的旧文件
-aws s3 sync "$DIST_DIR" "s3://$BUCKET" --delete --exclude "index.html" >/dev/null
+# 3. Delete old files that are no longer in this build
+aws s3 sync "$DIST_DIR" "s3://$BUCKET" --delete --exclude "*.html" >/dev/null
 
-# 4. 清除 CloudFront 缓存
+# 4. Invalidate the CloudFront cache
 aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
-  --paths "/" "/index.html" --query 'Invalidation.Id' --output text
+  --paths "/" "/index.html" "/zh.html" --query 'Invalidation.Id' --output text
 
-echo "已发布：$SITE_URL"
+echo "Published: $SITE_URL (English)  ${SITE_URL%/}/zh.html (Chinese)"
