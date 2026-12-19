@@ -6,14 +6,14 @@ export const MODES = ['SEA', 'AIR', 'RAIL', 'ROAD', 'MULTIMODAL'] as const;
 const I18n = z.object({ zh: z.string().min(1), en: z.string().min(1) });
 export type I18nText = z.infer<typeof I18n>;
 
-/** 规则表里每一格的值：固定的付费方，或一条条件判断（可嵌套） */
+/** Value of each cell in the rule table: a fixed payer, or a (possibly nested) condition */
 export type Party = 'SELLER' | 'BUYER' | 'NONE' | 'FAULT' | 'PENDING';
 export type Allocation = Party | ConditionalAllocation;
 export interface ConditionalAllocation {
   ruleId: string;
   field: string;
   cases: Record<string, Allocation>;
-  /** 字段未回答或没有匹配的情况时使用 */
+  /** Used when the field is not answered or no case matches */
   default: Allocation;
 }
 
@@ -31,7 +31,7 @@ const AllocationSchema: z.ZodType<Allocation> = z.lazy(() =>
 );
 
 const TermCode = z.enum(TERM_CODES);
-/** 按运输方式换用的名称，如空运时把“起运港”换成“起运机场”；没有的方式沿用 label */
+/** Per-mode label overrides, e.g. "port of loading" becomes "airport of departure" for air; other modes use label */
 const LabelByMode = z.record(z.enum(MODES), I18n).optional();
 const ByTerm = z.object(Object.fromEntries(TERM_CODES.map((c) => [c, AllocationSchema])) as Record<(typeof TERM_CODES)[number], typeof AllocationSchema>);
 
@@ -52,7 +52,7 @@ export const RulesSchema = z.object({
       id: z.string(),
       label: I18n,
       labelByMode: LabelByMode,
-      /** 手续类阶段（报关）没有单独的风险，沿用货物当时所在阶段的风险承担方 */
+      /** Formality legs (customs) carry no risk of their own; they use the bearer of the stage the goods are in */
       riskFollows: z.string().optional(),
     }),
   ),
@@ -80,13 +80,13 @@ export const RulesSchema = z.object({
       default: z.union([z.string(), z.boolean()]).optional(),
       label: I18n,
       optionLabels: z.record(I18n).optional(),
-      /** 回答“是”表示该费用已含在卖方运费里：询价清单里只需核对 */
+      /** A "yes" answer means the charge is included in the seller's freight, so the inquiry list only asks to check it */
       includedInFreight: z.boolean().optional(),
       labelByMode: LabelByMode,
       optionLabelsByMode: z.record(z.enum(MODES), z.record(I18n)).optional(),
     }),
   ),
-  /** 询价清单：各方需要向对方国家代理询价的流程段 */
+  /** Inquiry list: the legs each side must get quoted by the agent in the other country */
   farSide: z.object({ SELLER: z.array(z.string()), BUYER: z.array(z.string()) }),
   warnings: z.array(z.object({ id: z.string(), level: z.enum(['ERROR', 'WARN', 'INFO']), when: z.array(Predicate), message: I18n })),
   engineMessages: z.record(z.object({ level: z.enum(['ERROR', 'WARN', 'INFO']), message: I18n })),
@@ -96,7 +96,7 @@ export type Rules = z.infer<typeof RulesSchema>;
 export type TermCode = (typeof TERM_CODES)[number];
 export type Mode = (typeof MODES)[number];
 
-/** 取某项在指定运输方式下的名称，没有专门名称时用默认名称 */
+/** Label of an item for the given mode, falling back to the default label */
 export function labelFor(item: { label: I18nText; labelByMode?: Partial<Record<Mode, I18nText>> }, mode: Mode): I18nText {
   return item.labelByMode?.[mode] ?? item.label;
 }

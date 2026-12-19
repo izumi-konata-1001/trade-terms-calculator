@@ -3,5 +3,5 @@ import { RulesSchema, type Rules } from './schema';
 
 export * from './schema';
 
-/** 当前使用的规则表。加载时校验格式，规则录错会立刻报错。 */
+/** The rule table in use. It is validated on load, so a data-entry mistake fails immediately. */
 export const rules: Rules = RulesSchema.parse(raw);
