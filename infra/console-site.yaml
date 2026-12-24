@@ -1,0 +1,137 @@
+AWSTemplateFormatVersion: '2010-09-09'
+# Reusable version of the template exported by the CloudFormation IaC generator
+# from the hand-made console site. Every ID that pointed at the original
+# resources is now a parameter or a reference, so a new stack is self-contained.
+# It creates NEW resources; it does not import or change the original ones.
+# The site we actually deploy uses static-site.yaml. Differences between the two:
+# docs/console-template.md
+Description: >-
+  Static site rebuilt from the console export (private S3 + CloudFront with Origin Access Control).
+
+Parameters:
+  BucketName:
+    Type: String
+    Default: ''
+    AllowedPattern: '^(|[a-z0-9][a-z0-9-]{1,61}[a-z0-9])$'
+    ConstraintDescription: 3-63 lowercase letters, digits or hyphens, or empty.
+    Description: Globally unique bucket name. Leave empty to let CloudFormation generate one (recommended).
+
+  WebACLArn:
+    Type: String
+    Default: ''
+    AllowedPattern: '^(|arn:aws:wafv2:us-east-1:\d{12}:global/webacl/.+)$'
+    ConstraintDescription: Must be a CloudFront-scope (global) WAFv2 web ACL ARN in us-east-1, or empty.
+    Description: Optional AWS WAF web ACL ARN. Leave empty to create the site without WAF.
+
+Conditions:
+  HasBucketName: !Not [!Equals [!Ref BucketName, '']]
+  HasWebACL: !Not [!Equals [!Ref WebACLArn, '']]
+
+Resources:
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    # Keep the site files when the stack is deleted
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !If [HasBucketName, !Ref BucketName, !Ref 'AWS::NoValue']
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - BucketKeyEnabled: false
+            BlockedEncryptionTypes:
+              EncryptionType: [SSE-C]
+            ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      VersioningConfiguration:
+        Status: Enabled
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Id: PolicyForCloudFrontPrivateContent
+        Statement:
+          - Sid: AllowCloudFrontServicePrincipal
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              ArnLike:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}'
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt SiteBucket.Arn
+              - !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+
+  SiteOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        # OAC names must be unique within the account
+        Name: !Sub '${AWS::StackName}-oac'
+        Description: Lets CloudFront sign requests to the private S3 bucket
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  SiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        HttpVersion: http2
+        IPV6Enabled: true
+        PriceClass: PriceClass_All
+        DefaultRootObject: index.html
+        WebACLId: !If [HasWebACL, !Ref WebACLArn, !Ref 'AWS::NoValue']
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: s3-site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt SiteOAC.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: s3-site
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          # AWS managed policy CachingOptimized
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+      Tags:
+        - { Key: Name, Value: !Ref 'AWS::StackName' }
+
+# Same output names as static-site.yaml, so scripts/deploy-site.sh works with either stack
+Outputs:
+  BucketName:
+    Description: S3 bucket that holds the site files
+    Value: !Ref SiteBucket
+  DistributionId:
+    Description: CloudFront distribution ID (used to invalidate the cache after a release)
+    Value: !Ref SiteDistribution
+  DistributionDomainName:
+    Description: Default CloudFront domain name
+    Value: !GetAtt SiteDistribution.DomainName
+  SiteUrl:
+    Description: Site URL
+    Value: !Sub 'https://${SiteDistribution.DomainName}'

@@ -86,8 +86,10 @@ If the domain is not in Route 53, leave `HOSTED_ZONE_ID` empty and add a CNAME a
 
 ```bash
 pip install cfn-lint
-cfn-lint infra/static-site.yaml
+cfn-lint infra/*.yaml
 ```
+
+`infra/console-site.yaml` is a cleaned-up export of the hand-made console site, kept for comparison. See [console-template.md](console-template.md).
 
 ## Cost estimate
 
