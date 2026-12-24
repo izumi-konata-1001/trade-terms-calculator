@@ -19,9 +19,13 @@ Rule file: `packages/rules/src/incoterms-2020.json`. The Excel draft "Incoterms 
 - Tech doc: DAP/DPU/DDP destination terminal charges and on-carriage are always "seller"; Excel marks them "seller*", changing when the destination is a port. The rule table follows Excel.
 - The tech doc has no rows for "booking, documentation and B/L fees" or "demurrage, detention and storage"; Excel does. The rule table follows Excel.
 
-## For Jennie to confirm
+## Confirmed decisions (Jennie, 2026-12-24)
 
-1. **C02 China FOB practice**: defaults to "per the rules (buyer pays)", and users can switch to "China practice (shipper pays)". Under FCA in China the shipper also often pays origin local charges. Should C02 be extended to FCA?
-2. **C07 unloading at destination**: when not answered it goes straight to the buyer (not "pending"), because the tech doc's DAP benchmark is calculated that way.
-3. **Stage names for non-sea modes**: stages were labelled "port of loading / terminal" and "loading on board (onto the main means of transport)". Should air use airport wording?
-4. **Liner terms for breakbulk (G04)**: the first version only shows a note and does not affect the calculation.
+| # | Question | Decision | Implemented as |
+|---|---|---|---|
+| 1 | Extend C02 (China export practice) to FCA? | Yes | C02 now applies to FCA, FAS and FOB. The default stays "per the rules: buyer pays"; users can switch to "China export practice: shipper pays". Under FCA the switch moves both origin THC and booking/documentation fees to the seller, since both are origin local charges that Chinese shippers usually pay. Under FAS/FOB it moves booking/documentation fees (origin THC is already the seller's). |
+| 2 | C07 unloading at destination when not answered | Buyer | Unchanged: an unanswered C07 counts as the buyer's, matching the tech doc's DAP benchmark. The seller pays only when the carriage contract includes unloading. |
+| 3 | Airport wording for air freight | Yes | Done on 2026-12-11 (d62670e): stages, charges, risk stages and questions switch to airport wording when the mode is air. |
+| 4 | Liner terms for breakbulk (G04) | Note only; the user checks | Unchanged in the calculation. The G04 note (Chinese and English) now tells the user what to do: ask the carrier which liner terms the freight is quoted on, leave loading/discharge lines empty if they are included in the freight, and enter them separately if not. |
+
+Tests: `C02 China export practice…` and `C07 unloading at destination…` in `packages/engine/test/engine.test.ts`.

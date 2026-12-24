@@ -452,7 +452,15 @@
       },
       "allocation": {
         "EXW": "BUYER",
-        "FCA": "BUYER",
+        "FCA": {
+          "ruleId": "C02",
+          "field": "originLocalCharges",
+          "cases": {
+            "RULE": "BUYER",
+            "CN_PRACTICE": "SELLER"
+          },
+          "default": "BUYER"
+        },
         "FAS": "SELLER",
         "FOB": "SELLER",
         "CFR": "SELLER",
@@ -479,7 +487,15 @@
       },
       "allocation": {
         "EXW": "BUYER",
-        "FCA": "BUYER",
+        "FCA": {
+          "ruleId": "C02",
+          "field": "originLocalCharges",
+          "cases": {
+            "RULE": "BUYER",
+            "CN_PRACTICE": "SELLER"
+          },
+          "default": "BUYER"
+        },
         "FAS": {
           "ruleId": "C02",
           "field": "originLocalCharges",
@@ -1407,6 +1423,7 @@
       "field": "originLocalCharges",
       "ruleId": "C02",
       "terms": [
+        "FCA",
         "FAS",
         "FOB"
       ],
@@ -1417,17 +1434,17 @@
       ],
       "default": "RULE",
       "label": {
-        "zh": "起运港订舱、文件费",
-        "en": "Origin booking & documentation fees"
+        "zh": "起运港本地费（THC、订舱、文件费）",
+        "en": "Origin local charges (THC, booking, documentation)"
       },
       "optionLabels": {
         "RULE": {
           "zh": "按规则：买方付",
-          "en": "Per rules: buyer pays"
+          "en": "Per the rules: buyer pays"
         },
         "CN_PRACTICE": {
-          "zh": "按中国 FOB 惯例：发货人付",
-          "en": "China FOB practice: shipper pays"
+          "zh": "按中国出口惯例：发货人付",
+          "en": "China export practice: shipper pays"
         }
       }
     },
@@ -1748,8 +1765,8 @@
         }
       ],
       "message": {
-        "zh": "散杂货的装卸费还取决于班轮条款（Liner、FIO、FIOST 等），它和贸易术语是两件事，请分别核对，避免漏算或重复计费。",
-        "en": "For breakbulk, liner terms (Liner, FIO, FIOST…) decide whether loading/discharge is in the freight. Check them separately from the trade term."
+        "zh": "散杂货的装卸费是否含在海运费里，取决于班轮条款（Liner、FIO、FIOST 等），本计算器不会据此调整。请向船公司确认运费按哪种条款报价：如果装船费或卸船费已含在运费里，对应的费用行请留空，避免重复计费；如果不含，请分别填写。",
+        "en": "For breakbulk, whether loading and discharge are in the ocean freight depends on the liner terms (Liner, FIO, FIOST…), and this calculator does not adjust for them. Ask the carrier which terms the freight is quoted on: if loading or discharge is included, leave that charge line empty to avoid double billing; if not, enter it separately."
       }
     }
   ],

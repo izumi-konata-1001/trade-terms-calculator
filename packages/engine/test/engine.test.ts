@@ -91,6 +91,23 @@ describe('rule details', () => {
     expect(r.warnings).toContainEqual({ id: 'ALIAS', level: 'INFO', params: { from: 'DDU', to: 'DAP' } });
   });
 
+  it('C02 China export practice: FOB and FCA origin local charges move to the shipper', () => {
+    const l = [
+      { code: 'origin_thc', amount: '150', currency: 'USD' },
+      { code: 'origin_docs', amount: '60', currency: 'USD' },
+    ];
+    expect(calculate(ship('FCA'), l).totals).toMatchObject({ seller: '0.00', buyer: '210.00' });
+    expect(calculate(ship('FCA', { originLocalCharges: 'CN_PRACTICE' }), l).totals).toMatchObject({ seller: '210.00', buyer: '0.00' });
+    expect(calculate(ship('FOB'), l).totals).toMatchObject({ seller: '150.00', buyer: '60.00' });
+    expect(calculate(ship('FOB', { originLocalCharges: 'CN_PRACTICE' }), l).totals).toMatchObject({ seller: '210.00', buyer: '0.00' });
+  });
+
+  it('C07 unloading at destination: buyer when not answered, seller when included', () => {
+    const l = [{ code: 'final_unloading', amount: '200', currency: 'USD' }];
+    expect(calculate(ship('DAP'), l).totals).toMatchObject({ buyer: '200.00', pending: '0.00' });
+    expect(calculate(ship('DAP', { freightIncludesUnloading: true }), l).totals).toMatchObject({ seller: '200.00' });
+  });
+
   it('risk transfer: FOB on board, CPT on handover to carrier, DPU after unloading', () => {
     const at = (t: string, a = {}) => {
       const p = riskProfile(ship(t, a));
